@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F3EF" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>STAMPBOOK — Instant Picture Diary</title>
+
+  <link rel="manifest" href='data:application/manifest+json,{
+    "name": "STAMPBOOK",
+    "short_name": "STAMPBOOK",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#F4F3EF",
+    "theme_color": "#111111",
+    "orientation": "portrait"
+  }' />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+            serif: ['Instrument Serif', 'serif'],
+            hand: ['Caveat', 'cursive'],
+          },
+          colors: {
+            paper: '#F4F3EF',
+            oled: '#0D0D0F',
+            accent: '#D92D20',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-paper: #F4F3EF;
+      --dot-color: #C8C4BA;
+      --ink-color: #111111;
+      --surface-bg: rgba(255, 255, 255, 0.94);
+      --border-subtle: rgba(17, 17, 17, 0.10);
+    }
+    html.dark {
+      --bg-paper: #0D0D0F;
+      --dot-color: #2A2A30;
+      --ink-color: #F5F5F7;
+      --surface-bg: rgba(22, 22, 26, 0.96);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: var(--bg-paper);
+      color: var(--ink-color);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .dot-paper {
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+      background-size: 20px 20px;
+    }
+
+    .glass {
+      background: var(--surface-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* STRICT HIDING: Drawers & popovers MUST be display:none until .is-open */
+    .sheet-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+    .sheet-backdrop.is-open { display: block; }
+
+    .drawer-sheet {
+      display: none;
+      flex-direction: column;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      max-height: 70dvh;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.28);
+      overflow-y: auto;
+    }
+    .drawer-sheet.is-open {
+      display: flex;
+      animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.is-open { display: flex; }
+
+    /* Floating camera popovers strictly hidden until .is-open */
+    .vf-popover {
+      display: none;
+      position: absolute;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      z-index: 35;
+      width: max-content;
+      max-width: calc(100vw - 24px);
+    }
+    .vf-popover.is-open {
+      display: flex;
+      animation: popIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popIn {
+      from { transform: translateX(-50%) translateY(10px) scale(0.95); opacity: 0; }
+      to { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* Circular floating dot buttons */
+    .dot-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .dot-btn:active { transform: scale(0.90); }
+    .dot-btn.active-dot {
+      background: #111111;
+      color: #F5F5F7;
+      border-color: transparent;
+    }
+    html.dark .dot-btn.active-dot {
+      background: #F5F5F7;
+      color: #111111;
+    }
+
+    /* Expandable circular FAB menu on Scrapbook */
+    .fab-menu {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .fab-menu.is-open {
+      display: flex;
+      animation: fadeUp 0.18s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Filters */
+    .filter-normal { filter: none; }
+    .filter-bw { filter: grayscale(100%) contrast(1.22) brightness(1.02); }
+    .filter-vintage { filter: sepia(0.38) contrast(0.95) brightness(1.03) saturate(0.85); }
+    .filter-polaroid { filter: contrast(0.9) brightness(1.08) saturate(0.78) hue-rotate(-4deg); }
+    .filter-warm { filter: sepia(0.2) saturate(1.32) contrast(1.05) brightness(1.02); }
+
+    /* Snap Shapes */
+    .snap-shadow {
+      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.16)) drop-shadow(0 2px 4px rgba(0,0,0,0.08));
+    }
+    html.dark .snap-shadow {
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,0.55));
+    }
+    .shape-stamp {
+      padding: 9px;
+      -webkit-mask-image:
+        radial-gradient(circle at 50% 0%, transparent 3.8px, black 4.2px),
+        radial-gradient(circle at 50% 100%, transparent 3.8px, black 4.2px),
+        radial-gradient(circle at 0% 50%, transparent 3.8px, black 4.2px),
+        radial-gradient(circle at 100% 50%, transparent 3.8px, black 4.2px),
+        linear-gradient(black, black);
+      -webkit-mask-size: 13px 50%, 13px 50%, 50% 13px, 50% 13px, calc(100% - 9px) calc(100% - 9px);
+      -webkit-mask-position: top left, bottom left, top left, top right, center;
+      -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y, no-repeat;
+      mask-image:
+        radial-gradient(circle at 50% 0%, transparent 3.8px, black 4.2px),
+        radial-gradient(circle at 50% 100%, transparent 3.8px, black 4.2px),
+        radial-gradient(circle at 0% 50%, transparent 3.8px, black 4.2px),
+        radial-gradient(circle at 100% 50%, transparent 3.8px, black 4.2px),
+        linear-gradient(black, black);
+      mask-size: 13px 50%, 13px 50%, 50% 13px, 50% 13px, calc(100% - 9px) calc(100% - 9px);
+      mask-position: top left, bottom left, top left, top right, center;
+      mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y, no-repeat;
+    }
+    .shape-polaroid { padding: 8px 8px 26px 8px; border-radius: 3px; }
+    .shape-circle { padding: 8px; border-radius: 9999px; aspect-ratio: 1 / 1; overflow: hidden; }
+    .shape-circle img { border-radius: 9999px; aspect-ratio: 1 / 1 !important; }
+    .shape-rounded { padding: 6px; border-radius: 18px; }
+    .shape-rounded img { border-radius: 13px; }
+    .shape-film {
+      padding: 8px 18px;
+      border-radius: 4px;
+      background-image:
+        radial-gradient(circle at 9px 10px, rgba(0,0,0,0.45) 3px, transparent 3.3px),
+        radial-gradient(circle at calc(100% - 9px) 10px, rgba(0,0,0,0.45) 3px, transparent 3.3px);
+      background-size: 100% 20px;
+      background-repeat: repeat-y;
+    }
+    .shape-torn {
+      padding: 8px;
+      clip-path: polygon(
+        2% 1%, 10% 3%, 22% 0%, 34% 2%, 47% 0%, 59% 3%, 72% 1%, 85% 3%, 98% 0%,
+        99% 14%, 97% 28%, 100% 42%, 98% 58%, 100% 74%, 97% 88%, 99% 99%,
+        86% 97%, 72% 100%, 57% 98%, 42% 100%, 27% 97%, 12% 100%, 1% 98%,
+        3% 84%, 0% 68%, 2% 52%, 0% 35%, 3% 19%
+      );
+    }
+
+    /* Draggable Canvas Items */
+    .canvas-item {
+      position: absolute;
+      touch-action: none;
+      cursor: grab;
+      transform-origin: center center;
+    }
+    .canvas-item.selected {
+      z-index: 400 !important;
+      filter: drop-shadow(0 14px 26px rgba(0,0,0,0.28));
+    }
+    .selection-ring {
+      position: absolute;
+      inset: -5px;
+      border: 1.5px dashed var(--ink-color);
+      border-radius: 12px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .canvas-item.selected .selection-ring { opacity: 1; }
+
+    /* 3D Cylindrical Roller Bezel */
+    .roller-bezel {
+      position: relative;
+      width: 268px;
+      padding: 6px 10px 5px 10px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #E8E6E1 0%, #D2CFC7 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 6px 18px rgba(0,0,0,0.18);
+      touch-action: none;
+      cursor: ew-resize;
+    }
+    html.dark .roller-bezel {
+      background: linear-gradient(180deg, #2A2A30 0%, #16161A 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 8px 22px rgba(0,0,0,0.6);
+    }
+    .roller-slot {
+      position: relative;
+      width: 100%;
+      height: 36px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #1B1B1F;
+      box-shadow: inset 0 4px 10px rgba(0,0,0,0.85), inset 0 -3px 6px rgba(0,0,0,0.7);
+    }
+    #rollerCanvas { width: 100%; height: 100%; display: block; }
+    .roller-needle {
+      position: absolute;
+      top: 2px; bottom: 2px; left: 50%;
+      width: 2.5px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #FF5A4E 0%, #D92D20 50%, #9E1C13 100%);
+      border-radius: 9999px;
+      pointer-events: none;
+      box-shadow: 0 0 8px rgba(217,45,32,0.9);
+    }
+    .roller-ticks-wrap { position: relative; height: 12px; margin-top: 3px; }
+    #rollerTicksCanvas { width: 100%; height: 100%; display: block; }
+
+    .sticker-diecut {
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.18));
+    }
+    html.dark .sticker-diecut {
+      filter: drop-shadow(0 5px 10px rgba(0,0,0,0.55));
+    }
+
+    @keyframes flashAnim {
+      0% { opacity: 0.9; }
+      100% { opacity: 0; }
+    }
+    .flash-active { animation: flashAnim 0.28s ease-out forwards; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="flex flex-col dot-paper font-sans">
+
+  <!-- MINIMAL TOP BAR -->
+  <header class="flex items-center justify-between px-4 pt-3 pb-2 shrink-0 z-30">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-full bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] flex items-center justify-center font-mono text-xs font-bold shadow-sm">
+        S
+      </div>
+      <div>
+        <h1 class="text-sm font-bold tracking-tight leading-none">STAMPBOOK</h1>
+        <p id="headerPagePill" class="text-[10px] font-mono opacity-60 uppercase tracking-widest mt-0.5 cursor-pointer hover:opacity-100">
+          <span id="headerPageName">TODAY</span> ▾
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Camera Flash Dot -->
+      <button id="btnFlash" aria-label="Toggle flash" class="w-9 h-9 rounded-full glass flex items-center justify-center shadow-sm active:scale-90 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+      </button>
+      <!-- Flip Camera Dot -->
+      <button id="btnFlip" aria-label="Flip camera" class="w-9 h-9 rounded-full glass flex items-center justify-center shadow-sm active:scale-90 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+          <path d="M16 16h5v5"></path>
+        </svg>
+      </button>
+      <!-- Light / Dark Toggle Dot -->
+      <button id="btnTheme" aria-label="Toggle theme" class="w-9 h-9 rounded-full glass flex items-center justify-center shadow-sm active:scale-90 transition">
+        <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+        </svg>
+        <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWS -->
+  <main class="flex-1 relative min-h-0 overflow-hidden">
+
+    <!-- ==================== TAB 1: SNAP ==================== -->
+    <section id="viewSnap" class="absolute inset-0 flex flex-col justify-between px-4 pb-2 pt-1">
+
+      <!-- Clean Live Viewfinder -->
+      <div id="vfTapArea" class="flex-1 min-h-0 flex items-center justify-center relative">
+        <div class="relative w-full max-w-[340px] aspect-[3/4] max-h-full rounded-[28px] overflow-hidden bg-neutral-900 shadow-2xl border border-black/15 dark:border-white/10">
+          <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover origin-center transition-transform duration-150 filter-normal"></video>
+          <canvas id="demoViewfinder" class="hidden w-full h-full object-cover filter-normal"></canvas>
+
+          <!-- Status dot top-left -->
+          <div class="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-sm z-10 pointer-events-none">
+            <span id="camStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="camStatusText" class="text-[9px] font-mono uppercase tracking-wider text-white/90">READY</span>
+          </div>
+
+          <!-- Pre-snap Frame Shape Overlay -->
+          <div id="vfShapeOverlay" class="absolute inset-0 pointer-events-none z-10 flex items-center justify-center p-4"></div>
+
+          <!-- Timestamp Pill -->
+          <div class="absolute bottom-3 left-0 right-0 flex justify-center pointer-events-none z-10">
+            <span id="liveTimestamp" class="font-mono text-[9px] tracking-[0.18em] text-white/90 bg-black/45 backdrop-blur-sm px-2.5 py-0.5 rounded-full">
+              18 DEC • 13:50
+            </span>
+          </div>
+
+          <div id="flashOverlay" class="absolute inset-0 bg-white opacity-0 pointer-events-none z-20"></div>
+        </div>
+
+        <!-- Floating Popover: Filters -->
+        <div id="popFilter" class="vf-popover glass rounded-full p-2 gap-1.5 items-center shadow-xl"></div>
+
+        <!-- Floating Popover: Frame Shapes -->
+        <div id="popShape" class="vf-popover glass rounded-full p-2 gap-1.5 items-center shadow-xl overflow-x-auto no-scrollbar"></div>
+
+        <!-- Floating Popover: 3D Zoom Roller -->
+        <div id="popZoom" class="vf-popover glass rounded-2xl p-3 flex-col items-center gap-2 shadow-2xl">
+          <div id="rollerDial" class="roller-bezel" aria-label="3D Zoom roller wheel">
+            <div class="roller-slot">
+              <canvas id="rollerCanvas"></canvas>
+              <div class="roller-needle"></div>
+            </div>
+            <div class="roller-ticks-wrap">
+              <canvas id="rollerTicksCanvas"></canvas>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5" id="zoomPresets">
+            <button data-z="1" class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border border-current/15">1×</button>
+            <button data-z="1.5" class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border border-current/15">1.5×</button>
+            <button data-z="2" class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border border-current/15">2×</button>
+            <button data-z="3" class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border border-current/15">3×</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minimal Circular Floating Dot-Button Dock -->
+      <div class="w-full max-w-[340px] mx-auto pt-3 pb-1 flex items-center justify-between px-1 shrink-0 relative z-30">
+        <!-- Filter Dot -->
+        <button id="dotFilter" aria-label="Filters" class="dot-btn glass shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <circle cx="12" cy="8" r="4"></circle>
+            <circle cx="8" cy="15" r="4"></circle>
+            <circle cx="16" cy="15" r="4"></circle>
+          </svg>
+        </button>
+
+        <!-- Frame Shape Dot -->
+        <button id="dotShape" aria-label="Frame Shape" class="dot-btn glass shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-dasharray="3 2.5" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+          </svg>
+        </button>
+
+        <!-- Central Double-Ring Shutter -->
+        <button id="btnShutter" aria-label="Capture Snap" class="active:scale-95 transition">
+          <span class="w-[68px] h-[68px] rounded-full border-[3px] border-[#111111] dark:border-[#F5F5F7] p-1 flex items-center justify-center shadow-lg">
+            <span class="w-full h-full rounded-full bg-[#111111] dark:bg-[#F5F5F7] flex items-center justify-center">
+              <span class="w-2.5 h-2.5 rounded-full bg-accent"></span>
+            </span>
+          </span>
+        </button>
+
+        <!-- Zoom Dot -->
+        <button id="dotZoom" aria-label="Zoom" class="dot-btn glass shadow-sm font-mono text-[10px] font-bold">
+          <span id="zoomReadout">1.0×</span>
+        </button>
+
+        <!-- Native Camera / Fallback Upload Dot -->
+        <label aria-label="Native camera" class="dot-btn glass shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <input id="nativeCamInput" type="file" accept="image/*" capture="environment" class="hidden" />
+        </label>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SCRAPBOOK ==================== -->
+    <section id="viewScrapbook" class="absolute inset-0 hidden flex-col px-3 pb-2 pt-1">
+      <div id="scrapbookCanvas" class="relative flex-1 w-full rounded-3xl border border-black/10 dark:border-white/10 dot-paper shadow-inner overflow-hidden">
+        <!-- Page watermark -->
+        <div class="absolute top-3 left-4 pointer-events-none opacity-45 flex items-center gap-2 z-0">
+          <span id="canvasPageTitle" class="font-mono text-[10px] tracking-[0.16em] uppercase font-bold">TODAY</span>
+          <span class="w-5 h-[1px] bg-current"></span>
+          <span id="canvasPageDate" class="font-mono text-[9px] tracking-widest uppercase opacity-75">DAILY INSTANTS</span>
+        </div>
+
+        <!-- Empty state -->
+        <div id="emptyCanvasState" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+          <div class="w-12 h-14 border-2 border-dashed border-current opacity-25 rounded-lg mb-2.5 rotate-[-4deg]"></div>
+          <p class="font-mono text-xs uppercase tracking-widest opacity-60 font-bold">Blank Page</p>
+          <p class="text-xs opacity-45 mt-1 max-w-[200px]">Take a snap or tap + for stickers and text.</p>
+        </div>
+
+        <div id="canvasItemsLayer" class="absolute inset-0"></div>
+
+        <!-- Clean Expandable Circular Tools FAB -->
+        <div class="absolute right-3 bottom-3 z-30 flex flex-col items-center">
+          <div id="fabMenu" class="fab-menu">
+            <button id="fabExport" title="Export PNG" class="dot-btn glass shadow-lg text-[9px] font-mono font-bold">PNG</button>
+            <button id="fabShuffle" title="Shuffle" class="dot-btn glass shadow-lg">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line>
+                <polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line>
+                <line x1="4" y1="4" x2="9" y2="9"></line>
+              </svg>
+            </button>
+            <button id="fabText" title="Add Text" class="dot-btn glass shadow-lg font-serif italic text-lg font-bold">T</button>
+            <button id="fabStickers" title="Sticker Packs" class="dot-btn glass shadow-lg">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                <line x1="15" y1="9" x2="15.01" y2="9"></line>
+              </svg>
+            </button>
+          </div>
+          <button id="fabMain" aria-label="Tools" class="w-12 h-12 rounded-full bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] shadow-xl flex items-center justify-center text-2xl font-light active:scale-90 transition">
+            <span id="fabPlusIcon" class="transition-transform duration-200">+</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ARCHIVE ==================== -->
+    <section id="viewArchive" class="absolute inset-0 hidden flex-col px-4 pb-3 pt-1 overflow-y-auto no-scrollbar">
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <div>
+          <h2 class="text-base font-bold tracking-tight">Archive</h2>
+          <p class="text-[10px] font-mono opacity-55 uppercase tracking-wider">Auto-Saved Daily Pages</p>
+        </div>
+        <button id="btnNewPage" class="px-3.5 py-2 rounded-full bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-xs font-semibold shadow-sm active:scale-95 transition">
+          + New Page
+        </button>
+      </div>
+      <div id="archiveGrid" class="grid grid-cols-2 gap-3 pb-4"></div>
+    </section>
+
+  </main>
+
+  <!-- 3-TAB BOTTOM NAV -->
+  <nav class="shrink-0 px-4 pb-3 pt-1.5 z-30">
+    <div class="max-w-sm mx-auto glass rounded-2xl p-1.5 flex items-center justify-around shadow-lg">
+      <button id="navSnap" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 transition-all bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111]">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span class="text-[10px] font-mono uppercase tracking-wider font-bold">Snap</span>
+      </button>
+      <button id="navScrapbook" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 transition-all opacity-60">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <path d="M3 9h18M9 21V9"></path>
+        </svg>
+        <span class="text-[10px] font-mono uppercase tracking-wider font-bold">Scrapbook</span>
+      </button>
+      <button id="navArchive" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 transition-all opacity-60">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 8v13H3V8"></path><path d="M1 3h22v5H1z"></path><path d="M10 12h4"></path>
+        </svg>
+        <span class="text-[10px] font-mono uppercase tracking-wider font-bold">Archive</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- SHARED BACKDROP (strictly display:none unless .is-open) -->
+  <div id="sheetBackdrop" class="sheet-backdrop"></div>
+
+  <!-- DRAWER: CUSTOMIZE SNAP (strictly display:none unless .is-open) -->
+  <div id="snapDrawer" class="drawer-sheet glass">
+    <div class="w-10 h-1 rounded-full bg-current opacity-20 mx-auto mb-3 shrink-0"></div>
+    <div class="flex items-center justify-between mb-3 shrink-0">
+      <span class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75">Customize Snap</span>
+      <div class="flex items-center gap-1.5">
+        <button id="btnSnapFront" class="px-2.5 py-1 rounded-full border border-current/15 text-[10px] font-mono">Front</button>
+        <button id="btnSnapBack" class="px-2.5 py-1 rounded-full border border-current/15 text-[10px] font-mono">Back</button>
+        <button id="btnSnapDelete" class="px-2.5 py-1 rounded-full bg-red-500/15 text-red-500 text-[10px] font-mono font-bold">Delete</button>
+        <button data-close-drawers class="w-7 h-7 rounded-full border border-current/15 flex items-center justify-center text-xs">✕</button>
+      </div>
+    </div>
+    <div class="space-y-3 text-xs">
+      <div>
+        <p class="font-mono text-[10px] uppercase opacity-55 mb-1.5">Shape</p>
+        <div id="drawerShapePicker" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </div>
+      <div>
+        <p class="font-mono text-[10px] uppercase opacity-55 mb-1.5">Frame Color</p>
+        <div id="drawerColorPicker" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+      </div>
+      <div>
+        <p class="font-mono text-[10px] uppercase opacity-55 mb-1.5">Filter</p>
+        <div id="drawerFilterPicker" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <div>
+          <div class="flex justify-between font-mono text-[10px] opacity-60 mb-1"><span>Size</span><span id="snapSizeLabel">146</span></div>
+          <input id="snapSizeSlider" type="range" min="90" max="240" step="2" value="146" class="w-full accent-current" />
+        </div>
+        <div>
+          <div class="flex justify-between font-mono text-[10px] opacity-60 mb-1"><span>Tilt</span><span id="snapTiltLabel">0°</span></div>
+          <input id="snapTiltSlider" type="range" min="-25" max="25" step="1" value="0" class="w-full accent-current" />
+        </div>
+      </div>
+      <div class="flex items-center gap-2 pt-1">
+        <input id="snapCaptionInput" type="text" maxlength="32" placeholder="Caption..." class="flex-1 px-3 py-2 rounded-xl bg-black/5 dark:bg-white/10 border border-current/10 text-xs focus:outline-none" />
+        <label class="flex items-center gap-1.5 text-[10px] font-mono uppercase opacity-75 shrink-0 cursor-pointer">
+          <input id="snapShowDateToggle" type="checkbox" class="accent-current" /> Date
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER: ADJUST STICKER / TEXT -->
+  <div id="itemDrawer" class="drawer-sheet glass">
+    <div class="w-10 h-1 rounded-full bg-current opacity-20 mx-auto mb-3 shrink-0"></div>
+    <div class="flex items-center justify-between mb-3">
+      <span class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75">Adjust Item</span>
+      <div class="flex items-center gap-1.5">
+        <button id="btnEditTextItem" class="hidden px-2.5 py-1 rounded-full border border-current/15 text-[10px] font-mono font-bold">Edit Text</button>
+        <button id="btnItemFront" class="px-2.5 py-1 rounded-full border border-current/15 text-[10px] font-mono">Front</button>
+        <button id="btnItemDelete" class="px-2.5 py-1 rounded-full bg-red-500/15 text-red-500 text-[10px] font-mono font-bold">Delete</button>
+        <button data-close-drawers class="w-7 h-7 rounded-full border border-current/15 flex items-center justify-center text-xs">✕</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <div class="flex justify-between font-mono text-[10px] opacity-60 mb-1"><span>Scale</span><span id="itemScaleLabel">1.0×</span></div>
+        <input id="itemScaleSlider" type="range" min="0.5" max="2.4" step="0.05" value="1" class="w-full accent-current" />
+      </div>
+      <div>
+        <div class="flex justify-between font-mono text-[10px] opacity-60 mb-1"><span>Tilt</span><span id="itemTiltLabel">0°</span></div>
+        <input id="itemTiltSlider" type="range" min="-45" max="45" step="1" value="0" class="w-full accent-current" />
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER: STICKER PACKS -->
+  <div id="stickerDrawer" class="drawer-sheet glass">
+    <div class="w-10 h-1 rounded-full bg-current opacity-20 mx-auto mb-2.5 shrink-0"></div>
+    <div class="flex items-center justify-between mb-2.5 shrink-0">
+      <span class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75">Sticker Packs</span>
+      <button data-close-drawers class="w-7 h-7 rounded-full border border-current/15 flex items-center justify-center text-xs">✕</button>
+    </div>
+    <div id="stickerPackTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-3 shrink-0"></div>
+    <div id="stickerGrid" class="grid grid-cols-4 gap-2.5 pb-2"></div>
+  </div>
+
+  <!-- MODAL: TEXT TOOL -->
+  <div id="textModal" class="modal-overlay">
+    <div class="glass w-full max-w-sm rounded-3xl p-4 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <span id="textModalTitle" class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75">Add Text</span>
+        <button id="btnCloseTextModal" class="w-7 h-7 rounded-full border border-current/15 flex items-center justify-center text-xs">✕</button>
+      </div>
+      <input id="textInputField" type="text" maxlength="48" placeholder="Write something..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 border border-current/10 text-sm focus:outline-none mb-3" />
+      <p class="font-mono text-[10px] uppercase opacity-55 mb-1.5">Font Style</p>
+      <div class="grid grid-cols-2 gap-1.5 mb-3" id="textFontPicker">
+        <button data-font="sans" class="py-2 rounded-xl border border-current/15 text-xs font-sans">Clean Sans</button>
+        <button data-font="mono" class="py-2 rounded-xl border border-current/15 text-xs font-mono">Typewriter</button>
+        <button data-font="serif" class="py-2 rounded-xl border border-current/15 text-base font-serif italic">Journal Serif</button>
+        <button data-font="hand" class="py-2 rounded-xl border border-current/15 text-base font-hand">Handwritten</button>
+      </div>
+      <p class="font-mono text-[10px] uppercase opacity-55 mb-1.5">Highlight</p>
+      <div class="flex items-center gap-1.5 mb-3" id="textBgPicker">
+        <button data-bg="none" class="px-3 py-1.5 rounded-full border border-current/15 text-[11px] font-mono">None</button>
+        <button data-bg="white" class="px-3 py-1.5 rounded-full border border-current/15 text-[11px] font-mono bg-white text-black">White</button>
+        <button data-bg="black" class="px-3 py-1.5 rounded-full border border-current/15 text-[11px] font-mono bg-black text-white">Black</button>
+        <button data-bg="tape" class="px-3 py-1.5 rounded-full border border-current/15 text-[11px] font-mono bg-[#F3E5AB] text-black">Tape</button>
+      </div>
+      <p class="font-mono text-[10px] uppercase opacity-55 mb-1.5">Ink Color</p>
+      <div class="flex items-center gap-2 mb-4" id="textColorPicker"></div>
+      <button id="btnConfirmText" class="w-full py-2.5 rounded-xl bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-xs font-semibold">
+        Place on Scrapbook
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW PAGE -->
+  <div id="pageModal" class="modal-overlay">
+    <div class="glass w-full max-w-xs rounded-3xl p-4 shadow-2xl">
+      <h3 class="font-mono text-xs uppercase tracking-widest font-bold mb-3">New Scrapbook Page</h3>
+      <input id="newPageTitleInput" type="text" maxlength="28" placeholder="e.g., Weekend Trip" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 border border-current/10 text-sm focus:outline-none mb-3" />
+      <div class="flex gap-2">
+        <button id="btnCancelPage" class="flex-1 py-2 rounded-xl border border-current/15 text-xs font-semibold">Cancel</button>
+        <button id="btnCreatePage" class="flex-1 py-2 rounded-xl bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-xs font-semibold">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-[100] px-4 py-1.5 rounded-full bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-[11px] font-mono shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <canvas id="captureCanvas" class="hidden"></canvas>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'stampbook_v3_data';
+      const THEME_KEY = 'stampbook_v3_theme';
+      const MIN_ZOOM = 1, MAX_ZOOM = 4;
+
+      const FILTERS = [
+        { id: 'normal', label: 'Normal', css: 'filter-normal', canvas: 'none', dot: '#D4D2CC' },
+        { id: 'bw', label: 'B&W', css: 'filter-bw', canvas: 'grayscale(100%) contrast(1.22)', dot: '#2A2A2D' },
+        { id: 'vintage', label: 'Vintage', css: 'filter-vintage', canvas: 'sepia(0.38) contrast(0.95)', dot: '#C4A77D' },
+        { id: 'polaroid', label: 'Polaroid', css: 'filter-polaroid', canvas: 'contrast(0.9) brightness(1.08)', dot: '#98B4C4' },
+        { id: 'warm', label: 'Warm', css: 'filter-warm', canvas: 'sepia(0.2) saturate(1.32)', dot: '#E09F5A' }
+      ];
+
+      const SHAPES = [
+        { id: 'stamp', label: 'Stamp' },
+        { id: 'polaroid', label: 'Polaroid' },
+        { id: 'circle', label: 'Circle' },
+        { id: 'rounded', label: 'Rounded' },
+        { id: 'film', label: 'Film' },
+        { id: 'torn', label: 'Torn' }
+      ];
+
+      const FRAME_COLORS = [
+        { hex: '#FFFFFF', text: '#333333' },
+        { hex: '#F3EDE0', text: '#3C372E' },
+        { hex: '#141416', text: '#E5E5E7' },
+        { hex: '#2D2E33', text: '#E5E5E7' },
+        { hex: '#B7C4B1', text: '#242C21' },
+        { hex: '#D8A48F', text: '#3A231B' },
+        { hex: '#B7CFE0', text: '#1C2E3C' },
+        { hex: '#F3E5AB', text: '#3E3616' }
+      ];
+
+      const TEXT_COLORS = ['#111111', '#FFFFFF', '#D92D20', '#2E6F95', '#5C7A52', '#C58B2A'];
+
+      const STICKER_PACKS = {
+        'Mood Smileys': [
+          { id: 'ms-happy', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F6C957" stroke="#2E241C" stroke-width="2.6"/><ellipse cx="29" cy="53" rx="6" ry="3.5" fill="#E88978" opacity="0.65"/><ellipse cx="67" cy="53" rx="6" ry="3.5" fill="#E88978" opacity="0.65"/><circle cx="36" cy="42" r="3.8" fill="#2E241C"/><circle cx="60" cy="42" r="3.8" fill="#2E241C"/><path d="M35 54q13 13 26 0" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` },
+          { id: 'ms-grin', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F6C957" stroke="#2E241C" stroke-width="2.6"/><circle cx="36" cy="40" r="3.8" fill="#2E241C"/><circle cx="60" cy="40" r="3.8" fill="#2E241C"/><path d="M31 50h34a17 17 0 0 1-34 0z" fill="#2E241C"/><path d="M34 52h28v4H34z" fill="#FFF"/></svg>` },
+          { id: 'ms-laugh', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F5C44F" stroke="#2E241C" stroke-width="2.6"/><path d="M29 38l10 4-10 4M67 38l-10 4 10 4" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 51h34a17 17 0 0 1-34 0z" fill="#2E241C"/><path d="M23 49q-6 6-3 10t7-3z" fill="#6BB8EB" stroke="#2E241C" stroke-width="1.5"/><path d="M73 49q6 6 3 10t-7-3z" fill="#6BB8EB" stroke="#2E241C" stroke-width="1.5"/></svg>` },
+          { id: 'ms-love', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F6B56A" stroke="#2E241C" stroke-width="2.6"/><path d="M35 48s-9-6-9-11.5a4.8 4.8 0 0 1 9-2.2 4.8 4.8 0 0 1 9 2.2c0 5.5-9 11.5-9 11.5z" fill="#D94136"/><path d="M61 48s-9-6-9-11.5a4.8 4.8 0 0 1 9-2.2 4.8 4.8 0 0 1 9 2.2c0 5.5-9 11.5-9 11.5z" fill="#D94136"/><path d="M36 56q12 10 24 0" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` },
+          { id: 'ms-cool', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F6C957" stroke="#2E241C" stroke-width="2.6"/><rect x="20" y="34" width="24" height="15" rx="5" fill="#1E1D21"/><rect x="52" y="34" width="24" height="15" rx="5" fill="#1E1D21"/><path d="M44 40h8" stroke="#1E1D21" stroke-width="3.2"/><path d="M36 58q12 7 25-2" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` },
+          { id: 'ms-wink', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F6C957" stroke="#2E241C" stroke-width="2.6"/><circle cx="36" cy="41" r="3.8" fill="#2E241C"/><path d="M54 42q6-6 12 0" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/><path d="M36 55q13 10 25-1" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` },
+          { id: 'ms-blush', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F8C88C" stroke="#2E241C" stroke-width="2.6"/><ellipse cx="27" cy="52" rx="8" ry="4.5" fill="#E98377" opacity="0.72"/><ellipse cx="69" cy="52" rx="8" ry="4.5" fill="#E98377" opacity="0.72"/><path d="M30 42q5-5 10 0M56 42q5-5 10 0" fill="none" stroke="#2E241C" stroke-width="3" stroke-linecap="round"/><path d="M39 56q9 7 18 0" fill="none" stroke="#2E241C" stroke-width="3" stroke-linecap="round"/></svg>` },
+          { id: 'ms-calm', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#C9DAC0" stroke="#2E241C" stroke-width="2.6"/><path d="M30 43q6 5 12 0M54 43q6 5 12 0" fill="none" stroke="#2E241C" stroke-width="3" stroke-linecap="round"/><path d="M37 56q11 8 22 0" fill="none" stroke="#2E241C" stroke-width="3" stroke-linecap="round"/></svg>` },
+          { id: 'ms-sad', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#B9CDE0" stroke="#2E241C" stroke-width="2.6"/><circle cx="36" cy="44" r="3.8" fill="#2E241C"/><circle cx="60" cy="44" r="3.8" fill="#2E241C"/><path d="M36 61q12-10 24 0" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` },
+          { id: 'ms-cry', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#B2C9E0" stroke="#2E241C" stroke-width="2.6"/><rect x="33" y="45" width="6" height="22" rx="3" fill="#5CA8E6"/><rect x="57" y="45" width="6" height="22" rx="3" fill="#5CA8E6"/><path d="M29 41l10-3M67 41l-10-3" stroke="#2E241C" stroke-width="3" stroke-linecap="round"/><path d="M38 62q10-9 20 0" fill="none" stroke="#2E241C" stroke-width="3" stroke-linecap="round"/></svg>` },
+          { id: 'ms-angry', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#E48875" stroke="#2E241C" stroke-width="2.6"/><path d="M28 34l13 7M68 34l-13 7" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/><circle cx="36" cy="44" r="3.4" fill="#2E241C"/><circle cx="60" cy="44" r="3.4" fill="#2E241C"/><path d="M36 61q12-9 24 0" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` },
+          { id: 'ms-furious', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#D93B30" stroke="#2E241C" stroke-width="2.6"/><path d="M27 33l15 8M69 33l-15 8" stroke="#FFF" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="45" r="3.4" fill="#FFF"/><circle cx="60" cy="45" r="3.4" fill="#FFF"/><path d="M34 60h28" stroke="#FFF" stroke-width="3.5" stroke-linecap="round"/></svg>` },
+          { id: 'ms-surprised', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F6C957" stroke="#2E241C" stroke-width="2.6"/><circle cx="36" cy="42" r="3.8" fill="#2E241C"/><circle cx="60" cy="42" r="3.8" fill="#2E241C"/><ellipse cx="48" cy="59" rx="8" ry="10" fill="#2E241C"/></svg>` },
+          { id: 'ms-confused', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#DDD6C7" stroke="#2E241C" stroke-width="2.6"/><circle cx="36" cy="43" r="3.4" fill="#2E241C"/><circle cx="60" cy="43" r="3.4" fill="#2E241C"/><path d="M35 58q6-5 13 0t13 0" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` },
+          { id: 'ms-sleepy', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#BFC8E3" stroke="#2E241C" stroke-width="2.6"/><path d="M29 44q6 5 12 0M55 44q6 5 12 0" fill="none" stroke="#2E241C" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="59" r="5" fill="#2E241C"/></svg>` },
+          { id: 'ms-meh', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#D6D6DC" stroke="#2E241C" stroke-width="2.6"/><circle cx="36" cy="43" r="3.2" fill="#2E241C"/><circle cx="60" cy="43" r="3.2" fill="#2E241C"/><line x1="36" y1="58" x2="60" y2="58" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` }
+        ],
+        'Tape & Paper': [
+          { id: 'tape-cream', svg: `<svg viewBox="0 0 140 44" width="112" height="36"><path d="M8 6L132 6L136 12L131 19L136 27L131 38L8 38L4 29L9 21L4 13Z" fill="#EFE6CE" fill-opacity="0.92" stroke="#D1C3A1"/></svg>` },
+          { id: 'tape-grid', svg: `<svg viewBox="0 0 140 44" width="112" height="36"><path d="M6 6L134 6L137 14L132 23L136 38L7 38L3 27L8 16Z" fill="#F8F7F2" fill-opacity="0.92" stroke="#D0CCC2"/><path d="M8 14h124M8 22h124M8 30h124M24 6v32M40 6v32M56 6v32M72 6v32M88 6v32M104 6v32M120 6v32" stroke="#B7B3A8" stroke-width="0.9"/></svg>` },
+          { id: 'tape-sage', svg: `<svg viewBox="0 0 140 44" width="112" height="36"><path d="M8 6L132 6L137 15L131 24L135 38L8 38L3 28L9 17Z" fill="#B5C7B0" fill-opacity="0.88" stroke="#93A68E"/></svg>` },
+          { id: 'paperclip', svg: `<svg viewBox="0 0 70 110" width="44" height="68"><path d="M26 30v48a10 10 0 0 0 20 0V22a14 14 0 0 0-28 0v56a18 18 0 0 0 36 0V34" fill="none" stroke="#FFF" stroke-width="11" stroke-linecap="round"/><path d="M26 30v48a10 10 0 0 0 20 0V22a14 14 0 0 0-28 0v56a18 18 0 0 0 36 0V34" fill="none" stroke="#7A7770" stroke-width="4.5" stroke-linecap="round"/></svg>` }
+        ],
+        'Journal Stamps': [
+          { id: 'stamp-captured', svg: `<svg viewBox="0 0 140 58" width="108" height="44"><rect x="4" y="4" width="132" height="50" rx="8" fill="#FAF8F3"/><rect x="9" y="9" width="122" height="40" rx="5" fill="none" stroke="#2E241C" stroke-width="2.6" stroke-dasharray="10 3"/><text x="70" y="34" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="16" fill="#2E241C">CAPTURED</text></svg>` },
+          { id: 'stamp-memo', svg: `<svg viewBox="0 0 140 58" width="108" height="44"><rect x="4" y="4" width="132" height="50" rx="25" fill="#FFF7F5"/><rect x="9" y="9" width="122" height="40" rx="20" fill="none" stroke="#C93B2B" stroke-width="2.8" stroke-dasharray="8 3"/><text x="70" y="34" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="15" fill="#C93B2B">MEMORIES</text></svg>` },
+          { id: 'stamp-chennai', svg: `<svg viewBox="0 0 116 116" width="80" height="80"><circle cx="58" cy="58" r="53" fill="#FAF8F3"/><circle cx="58" cy="58" r="47" fill="none" stroke="#2E241C" stroke-width="2.4" stroke-dasharray="6 3"/><text x="58" y="54" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="12" fill="#2E241C">CHENNAI</text><text x="58" y="69" text-anchor="middle" font-family="Space Mono, monospace" font-size="9" fill="#5A5048">2026</text></svg>` },
+          { id: 'stamp-airmail', svg: `<svg viewBox="0 0 130 68" width="100" height="52"><rect x="3" y="3" width="124" height="62" rx="4" fill="#FFF"/><rect x="8" y="8" width="114" height="52" fill="none" stroke="#2D5A88" stroke-width="2"/><path d="M8 14h114M8 54h114" stroke="#C93B2B" stroke-width="4" stroke-dasharray="10 8"/><text x="65" y="39" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="15" fill="#2D5A88">AIR MAIL</text></svg>` }
+        ],
+        'Mood & Weather': [
+          { id: 'w-sun', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="38" fill="#FFF"/><g stroke="#E39D2B" stroke-width="4.5" stroke-linecap="round"><path d="M48 16v8M48 72v8M16 48h8M72 48h8M25 25l6 6M65 65l6 6M71 25l-6 6M31 65l-6 6"/></g><circle cx="48" cy="48" r="18" fill="#F2B84B" stroke="#2E241C" stroke-width="2.4"/></svg>` },
+          { id: 'w-moon', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="38" fill="#FFF"/><path d="M62 58A24 24 0 0 1 36 32a24 24 0 0 1 4-13A27 27 0 1 0 75 54a24 24 0 0 1-13 4z" fill="#2D3A54"/></svg>` },
+          { id: 'w-coffee', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="38" fill="#FFF"/><path d="M28 40h34v22a14 14 0 0 1-14 14h-6a14 14 0 0 1-14-14V40z" fill="#F5EFE4" stroke="#2E241C" stroke-width="2.5"/><path d="M62 46h6a7 7 0 0 1 0 14h-6" fill="none" stroke="#2E241C" stroke-width="2.5"/></svg>` },
+          { id: 'w-rainbow', svg: `<svg viewBox="0 0 110 70" width="80" height="52"><path d="M18 58a37 37 0 0 1 74 0" fill="none" stroke="#D96B52" stroke-width="8" stroke-linecap="round"/><path d="M26 58a29 29 0 0 1 58 0" fill="none" stroke="#F2C85B" stroke-width="8" stroke-linecap="round"/><path d="M34 58a21 21 0 0 1 42 0" fill="none" stroke="#8FB089" stroke-width="8" stroke-linecap="round"/></svg>` }
+        ],
+        'Retro Icons': [
+          { id: 'r-cam', svg: `<svg viewBox="0 0 110 86" width="80" height="62"><rect x="6" y="16" width="98" height="64" rx="12" fill="#FFF"/><rect x="12" y="22" width="86" height="52" rx="8" fill="#2B2C30"/><circle cx="55" cy="48" r="16" fill="#C9C5BB"/><circle cx="55" cy="48" r="9" fill="#18181B"/><rect x="74" y="27" width="12" height="6" rx="2" fill="#D94136"/></svg>` },
+          { id: 'r-vinyl', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="41" fill="#FFF"/><circle cx="48" cy="48" r="35" fill="#1E1D21"/><circle cx="48" cy="48" r="12" fill="#D94136"/><circle cx="48" cy="48" r="3.5" fill="#FFF"/></svg>` },
+          { id: 'r-ticket', svg: `<svg viewBox="0 0 130 66" width="96" height="48"><path d="M8 8h114v14a6 6 0 0 0 0 22v14H8V44a6 6 0 0 0 0-22V8z" fill="#F2E2A8" stroke="#3E351A" stroke-width="2"/><text x="65" y="38" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="14" fill="#3E351A">ADMIT 1</text></svg>` },
+          { id: 'r-plane', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="38" fill="#FFF"/><path d="M16 46L80 20L60 76L44 54Z" fill="#DCE8F2" stroke="#2E241C" stroke-width="2.4" stroke-linejoin="round"/></svg>` }
+        ]
+      };
+
+      let appData = { activePageId: null, pages: [] };
+      let activeFilter = 'normal';
+      let activeShape = 'stamp';
+      let activeStream = null;
+      let facingMode = 'environment';
+      let flashOn = false;
+      let currentZoom = 1;
+      let isDemoMode = false;
+      let demoAnim = null;
+      let selectedItemId = null;
+      let activeStickerPack = Object.keys(STICKER_PACKS)[0];
+      let textModalFont = 'sans', textModalBg = 'none', textModalColor = '#111111', editingTextItemId = null;
+      let wheelAngle = 0, wheelVelocity = 0, wheelTargetZoom = null, wheelRaf = null, wheelDragging = false, lastNotch = 10;
+
+      const $ = id => document.getElementById(id);
+
+      function getLocalDateKey(d = new Date()) {
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      }
+      function formatPageDateTitle(d = new Date()) {
+        const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        return `${m[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+      }
+      function formatDateLabel(d = new Date()) {
+        const m = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()];
+        return `${String(d.getDate()).padStart(2,'0')} ${m} • ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      }
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add('opacity-0'), 1700);
+      }
+
+      /* THEME */
+      function initTheme() {
+        applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+      }
+      function applyTheme(mode) {
+        document.documentElement.classList.toggle('dark', mode === 'dark');
+        $('metaThemeColor').setAttribute('content', mode === 'dark' ? '#0D0D0F' : '#F4F3EF');
+      }
+
+      /* STORAGE & DAILY ROLLOVER */
+      function getActivePage() {
+        return appData.pages.find(p => p.id === appData.activePageId) || appData.pages[0];
+      }
+      function ensureTodayPage(notify = false) {
+        const key = getLocalDateKey();
+        const active = getActivePage();
+        if (active && active.dateKey === key) return active;
+        let today = appData.pages.find(p => p.dateKey === key);
+        if (!today) {
+          today = {
+            id: 'page-' + key + '-' + Date.now(),
+            dateKey: key,
+            title: formatPageDateTitle(new Date()),
+            subtitle: 'DAILY INSTANTS',
+            createdAt: Date.now(),
+            items: []
+          };
+          appData.pages.unshift(today);
+          appData.activePageId = today.id;
+          saveData();
+          if (notify) showToast(`New page: ${today.title}`);
+        } else {
+          appData.activePageId = today.id;
+          saveData();
+        }
+        return today;
+      }
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            appData = JSON.parse(raw);
+          } else {
+            const key = getLocalDateKey();
+            appData = {
+              activePageId: 'page-' + key,
+              pages: [{
+                id: 'page-' + key,
+                dateKey: key,
+                title: formatPageDateTitle(new Date()),
+                subtitle: 'DAILY INSTANTS',
+                createdAt: Date.now(),
+                items: []
+              }]
+            };
+          }
+        } catch {
+          const key = getLocalDateKey();
+          appData = { activePageId: 'p1', pages: [{ id: 'p1', dateKey: key, title: formatPageDateTitle(new Date()), subtitle: 'DAILY INSTANTS', createdAt: Date.now(), items: [] }] };
+        }
+        ensureTodayPage(false);
+        updateHeaderLabels();
+      }
+      function saveData() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch { showToast('Storage full'); }
+        updateHeaderLabels();
+      }
+      function updateHeaderLabels() {
+        const page = getActivePage();
+        if (!page) return;
+        $('headerPageName').textContent = page.title;
+        $('canvasPageTitle').textContent = page.title;
+        $('canvasPageDate').textContent = page.subtitle || 'DAILY INSTANTS';
+      }
+
+      /* TABS & STRICT DRAWER/POPOVER CONTROL */
+      function closeAllPopovers() {
+        ['popFilter', 'popShape', 'popZoom'].forEach(id => $(id).classList.remove('is-open'));
+        ['dotFilter', 'dotShape', 'dotZoom'].forEach(id => $(id).classList.remove('active-dot'));
+      }
+      function togglePopover(popId, btnId) {
+        const pop = $(popId);
+        const willOpen = !pop.classList.contains('is-open');
+        closeAllPopovers();
+        if (willOpen) {
+          pop.classList.add('is-open');
+          $(btnId).classList.add('active-dot');
+          if (popId === 'popZoom') { resizeRollerCanvases(); render3DRoller(); }
+        }
+      }
+      function closeAllDrawers() {
+        $('sheetBackdrop').classList.remove('is-open');
+        ['snapDrawer', 'itemDrawer', 'stickerDrawer'].forEach(id => $(id).classList.remove('is-open'));
+      }
+      function openDrawer(id) {
+        closeAllDrawers();
+        $('sheetBackdrop').classList.add('is-open');
+        $(id).classList.add('is-open');
+      }
+      function switchTab(tab) {
+        closeAllPopovers();
+        closeAllDrawers();
+        selectedItemId = null;
+        $('fabMenu').classList.remove('is-open');
+        $('fabPlusIcon').style.transform = 'rotate(0deg)';
+        const views = { snap: 'viewSnap', scrapbook: 'viewScrapbook', archive: 'viewArchive' };
+        const navs = { snap: 'navSnap', scrapbook: 'navScrapbook', archive: 'navArchive' };
+        Object.keys(views).forEach(k => {
+          const v = $(views[k]);
+          v.classList.toggle('hidden', k !== tab);
+          v.classList.toggle('flex', k === tab);
+          $(navs[k]).className = k === tab
+            ? 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 transition-all bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111]'
+            : 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 transition-all opacity-60';
+        });
+        if (tab === 'scrapbook') renderScrapbook();
+        if (tab === 'archive') renderArchive();
+      }
+
+      /* CAMERA, POPOVERS & 3D ROLLER */
+      function buildCameraPopovers() {
+        $('popFilter').innerHTML = FILTERS.map(f => `
+          <button data-f="${f.id}" class="flex flex-col items-center gap-0.5 px-1.5 py-0.5 active:scale-90 transition">
+            <span class="w-7 h-7 rounded-full border-2 ${f.id === activeFilter ? 'border-accent scale-110' : 'border-black/15 dark:border-white/20'}" style="background:${f.dot}"></span>
+            <span class="text-[8px] font-mono uppercase opacity-80">${f.label}</span>
+          </button>
+        `).join('');
+        $('popFilter').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          activeFilter = b.dataset.f;
+          const f = FILTERS.find(x => x.id === activeFilter);
+          $('cameraVideo').className = `w-full h-full object-cover origin-center transition-transform duration-150 ${f.css}`;
+          $('demoViewfinder').className = `${isDemoMode ? '' : 'hidden'} w-full h-full object-cover ${f.css}`;
+          buildCameraPopovers();
+          showToast(`Filter: ${f.label}`);
+        }));
+
+        $('popShape').innerHTML = SHAPES.map(s => `
+          <button data-s="${s.id}" class="px-3 py-1.5 rounded-full text-[10px] font-mono shrink-0 border transition ${s.id === activeShape ? 'bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] border-transparent' : 'border-current/15 opacity-75'}">${s.label}</button>
+        `).join('');
+        $('popShape').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          activeShape = b.dataset.s;
+          renderVfShapeOverlay();
+          buildCameraPopovers();
+          showToast(`Frame: ${activeShape}`);
+        }));
+      }
+
+      function renderVfShapeOverlay() {
+        const el = $('vfShapeOverlay');
+        if (activeShape === 'circle') el.innerHTML = `<div class="w-[82%] aspect-square rounded-full border-[4px] border-white/90"></div>`;
+        else if (activeShape === 'stamp') el.innerHTML = `<div class="w-[86%] h-[86%] border-[4px] border-dashed border-white/90 rounded-sm"></div>`;
+        else if (activeShape === 'polaroid') el.innerHTML = `<div class="w-[86%] h-[88%] border-t-[10px] border-x-[10px] border-b-[30px] border-white/90 rounded-sm"></div>`;
+        else if (activeShape === 'film') el.innerHTML = `<div class="w-[84%] h-[90%] border-x-[14px] border-y-[8px] border-white/80"></div>`;
+        else if (activeShape === 'rounded') el.innerHTML = `<div class="w-[88%] h-[88%] border-[3px] border-white/85 rounded-2xl"></div>`;
+        else el.innerHTML = `<div class="w-[88%] h-[88%] border-[3px] border-dotted border-white/85"></div>`;
+      }
+
+      async function initCamera() {
+        if (activeStream) activeStream.getTracks().forEach(t => t.stop());
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { enableDemoViewfinder(); return; }
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: facingMode }, width: { ideal: 1080 }, height: { ideal: 1440 } },
+            audio: false
+          });
+          isDemoMode = false;
+          if (demoAnim) cancelAnimationFrame(demoAnim);
+          const v = $('cameraVideo');
+          v.srcObject = activeStream;
+          v.classList.remove('hidden');
+          $('demoViewfinder').classList.add('hidden');
+          $('camStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+          $('camStatusText').textContent = facingMode === 'environment' ? 'REAR CAM' : 'FRONT CAM';
+          applyZoom();
+        } catch {
+          enableDemoViewfinder();
+        }
+      }
+
+      function enableDemoViewfinder() {
+        isDemoMode = true;
+        $('cameraVideo').classList.add('hidden');
+        const c = $('demoViewfinder');
+        c.classList.remove('hidden');
+        c.width = 450; c.height = 600;
+        $('camStatusDot').className = 'w-2 h-2 rounded-full bg-amber-400';
+        $('camStatusText').textContent = 'DEMO CAM';
+        let t = 0;
+        const draw = () => {
+          t += 0.015;
+          const ctx = c.getContext('2d');
+          ctx.save();
+          ctx.translate(c.width/2, c.height/2);
+          ctx.scale(currentZoom, currentZoom);
+          ctx.translate(-c.width/2, -c.height/2);
+          const g = ctx.createLinearGradient(0, 0, 0, 600);
+          g.addColorStop(0, '#2D4059'); g.addColorStop(0.55, '#8FA8B8'); g.addColorStop(1, '#E09F3E');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, 450, 600);
+          ctx.fillStyle = 'rgba(255,250,235,0.85)';
+          ctx.beginPath(); ctx.arc(280 + Math.sin(t)*12, 180 + Math.cos(t)*6, 46, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = 'rgba(20,20,24,0.28)';
+          ctx.beginPath(); ctx.moveTo(0,430); ctx.quadraticCurveTo(150,360,300,425); ctx.lineTo(450,395); ctx.lineTo(450,600); ctx.lineTo(0,600); ctx.fill();
+          ctx.restore();
+          demoAnim = requestAnimationFrame(draw);
+        };
+        if (demoAnim) cancelAnimationFrame(demoAnim);
+        draw();
+      }
+
+      /* 3D Cylindrical Mouse-Wheel Zoom Roller */
+      function resizeRollerCanvases() {
+        const c1 = $('rollerCanvas'), c2 = $('rollerTicksCanvas');
+        if (!c1 || !c2) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r1 = c1.getBoundingClientRect(), r2 = c2.getBoundingClientRect();
+        if (r1.width > 0) { c1.width = Math.round(r1.width * dpr); c1.height = Math.round(r1.height * dpr); }
+        if (r2.width > 0) { c2.width = Math.round(r2.width * dpr); c2.height = Math.round(r2.height * dpr); }
+      }
+      function initRoller() {
+        const dial = $('rollerDial');
+        let lastX = 0, lastT = 0;
+        const down = e => {
+          wheelDragging = true; wheelTargetZoom = null; wheelVelocity = 0;
+          lastX = e.touches ? e.touches[0].clientX : e.clientX; lastT = performance.now();
+          ensureWheelLoop();
+        };
+        const move = e => {
+          if (!wheelDragging) return;
+          const x = e.touches ? e.touches[0].clientX : e.clientX;
+          const now = performance.now();
+          const dx = lastX - x, dt = Math.max(1, now - lastT);
+          lastX = x; lastT = now;
+          wheelVelocity = (dx / dt) * 0.16;
+          setZoomValue(currentZoom + dx * 0.012, true, true);
+          if (e.cancelable) e.preventDefault();
+        };
+        const up = () => { if (!wheelDragging) return; wheelDragging = false; ensureWheelLoop(); };
+        const wheel = e => {
+          e.preventDefault(); wheelTargetZoom = null;
+          wheelVelocity += Math.sign(e.deltaY || e.deltaX) * 0.045;
+          ensureWheelLoop();
+        };
+        dial.addEventListener('mousedown', down);
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', up);
+        dial.addEventListener('touchstart', down, { passive: true });
+        window.addEventListener('touchmove', move, { passive: false });
+        window.addEventListener('touchend', up);
+        dial.addEventListener('wheel', wheel, { passive: false });
+        $('zoomPresets').querySelectorAll('button').forEach(b => b.addEventListener('click', () => setZoomValue(parseFloat(b.dataset.z))));
+      }
+      function ensureWheelLoop() {
+        if (wheelRaf) return;
+        const step = () => {
+          let more = false;
+          if (wheelTargetZoom !== null) {
+            const diff = wheelTargetZoom - currentZoom;
+            if (Math.abs(diff) > 0.01) { setZoomValue(currentZoom + diff * 0.2, true, true); more = true; }
+            else { setZoomValue(wheelTargetZoom, false, true); wheelTargetZoom = null; }
+          } else if (!wheelDragging && Math.abs(wheelVelocity) > 0.002) {
+            const next = currentZoom + wheelVelocity;
+            if (next <= MIN_ZOOM || next >= MAX_ZOOM) { setZoomValue(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next)), true, true); wheelVelocity = 0; }
+            else { setZoomValue(next, true, true); wheelVelocity *= 0.89; more = true; }
+          } else if (wheelDragging) more = true;
+          render3DRoller();
+          wheelRaf = more ? requestAnimationFrame(step) : null;
+        };
+        wheelRaf = requestAnimationFrame(step);
+      }
+      function setZoomValue(val, haptic = false, fromLoop = false) {
+        if (!fromLoop) { wheelTargetZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +val.toFixed(2))); ensureWheelLoop(); return; }
+        currentZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +val.toFixed(2)));
+        wheelAngle = (currentZoom - MIN_ZOOM) * Math.PI * 1.65;
+        const n = Math.round(currentZoom * 10);
+        if (haptic && n !== lastNotch) { lastNotch = n; if (navigator.vibrate) navigator.vibrate(5); }
+        applyZoom();
+        $('zoomPresets').querySelectorAll('button').forEach(b => {
+          const on = Math.abs(currentZoom - parseFloat(b.dataset.z)) < 0.08;
+          b.className = `px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border ${on ? 'bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] border-transparent' : 'border-current/15 opacity-70'}`;
+        });
+      }
+      function applyZoom() {
+        $('zoomReadout').textContent = `${currentZoom.toFixed(1)}×`;
+        const m = facingMode === 'user' && !isDemoMode ? -1 : 1;
+        $('cameraVideo').style.transform = `scale(${currentZoom}) scaleX(${m})`;
+      }
+      function render3DRoller() {
+        const c1 = $('rollerCanvas'), c2 = $('rollerTicksCanvas');
+        if (!c1 || !c2 || !c1.width) return;
+        const w = c1.width, h = c1.height, ctx = c1.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        const g = ctx.createLinearGradient(0, 0, w, 0);
+        g.addColorStop(0, '#0E0E11'); g.addColorStop(0.5, '#3E3E46'); g.addColorStop(1, '#0E0E11');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        const ribs = 32, r = w * 0.48, cx = w / 2;
+        for (let i = 0; i < ribs; i++) {
+          const th = ((i / ribs) * Math.PI * 2 + wheelAngle) % (Math.PI * 2);
+          const cosT = Math.cos(th), sinT = Math.sin(th);
+          if (cosT <= 0.02) continue;
+          const x = cx + sinT * r, rw = Math.max(1.2, (w / 44) * cosT);
+          const lum = Math.round(30 + Math.pow(cosT, 1.4) * 112);
+          ctx.fillStyle = `rgb(${lum},${lum},${Math.min(255, lum + 6)})`;
+          ctx.fillRect(x - rw/2, 0, rw, h);
+        }
+        const tw = c2.width, th = c2.height, tctx = c2.getContext('2d');
+        tctx.clearRect(0, 0, tw, th);
+        const dark = document.documentElement.classList.contains('dark');
+        const curT = (currentZoom - MIN_ZOOM) * 10, step = tw / 14;
+        for (let t = 0; t <= 30; t++) {
+          const tx = tw/2 + (t - curT) * step;
+          if (tx < 0 || tx > tw) continue;
+          const maj = t % 5 === 0;
+          tctx.fillStyle = dark ? (maj ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.3)') : (maj ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.3)');
+          tctx.fillRect(tx - 1, 0, maj ? 2.2 : 1.2, maj ? th * 0.8 : th * 0.45);
+        }
+      }
+
+      /* CAPTURE */
+      function captureSnap() {
+        closeAllPopovers();
+        const fl = $('flashOverlay');
+        fl.classList.remove('flash-active'); void fl.offsetWidth; fl.classList.add('flash-active');
+        const out = $('captureCanvas');
+        out.width = 480; out.height = 640;
+        const ctx = out.getContext('2d');
+        ctx.filter = (FILTERS.find(f => f.id === activeFilter) || FILTERS[0]).canvas;
+        if (!isDemoMode && activeStream) {
+          const v = $('cameraVideo'), vw = v.videoWidth || 480, vh = v.videoHeight || 640;
+          const ratio = 3 / 4;
+          const sh = vw/vh > ratio ? vh/currentZoom : (vw/currentZoom)/ratio;
+          const sw = sh * ratio;
+          ctx.save();
+          if (facingMode === 'user') { ctx.translate(out.width, 0); ctx.scale(-1, 1); }
+          ctx.drawImage(v, (vw-sw)/2, (vh-sh)/2, sw, sh, 0, 0, out.width, out.height);
+          ctx.restore();
+        } else {
+          ctx.drawImage($('demoViewfinder'), 0, 0, out.width, out.height);
+        }
+        ctx.filter = 'none';
+        addSnapToActivePage(out.toDataURL('image/jpeg', 0.82));
+      }
+
+      function addSnapToActivePage(dataUrl) {
+        const page = ensureTodayPage(true);
+        const maxZ = page.items.reduce((m, i) => Math.max(m, i.z || 1), 0);
+        page.items.push({
+          id: 'st-' + Date.now(), type: 'snap', image: dataUrl,
+          shape: activeShape, frameColor: '#FFFFFF', filter: 'normal',
+          caption: '', showDate: true, date: formatDateLabel(new Date()),
+          x: Math.round(10 + Math.random()*36), y: Math.round(12 + Math.random()*36),
+          width: 146, rotation: Math.round(-7 + Math.random()*14), z: maxZ + 1
+        });
+        saveData();
+        showToast(`Saved to ${page.title} ✓`);
+      }
+
+      /* SCRAPBOOK RENDERING & DRAG */
+      function findStickerSvg(id) {
+        for (const pack of Object.values(STICKER_PACKS)) {
+          const found = pack.find(s => s.id === id);
+          if (found) return found.svg;
+        }
+        return '';
+      }
+      function renderScrapbook() {
+        const page = getActivePage();
+        const layer = $('canvasItemsLayer');
+        layer.innerHTML = '';
+        $('emptyCanvasState').classList.toggle('hidden', page.items.length > 0);
+        page.items.forEach(item => {
+          const el = document.createElement('div');
+          el.className = `canvas-item ${item.id === selectedItemId ? 'selected' : ''}`;
+          el.style.left = `${item.x}%`; el.style.top = `${item.y}%`; el.style.zIndex = item.z || 1;
+          el.style.transform = `rotate(${item.rotation || 0}deg) scale(${item.type === 'snap' ? 1 : (item.scale || 1)})`;
+
+          if (item.type === 'snap') {
+            const col = FRAME_COLORS.find(c => c.hex === item.frameColor) || FRAME_COLORS[0];
+            const f = FILTERS.find(x => x.id === item.filter) || FILTERS[0];
+            el.innerHTML = `<div class="snap-shadow"><div class="shape-${item.shape || 'stamp'}" style="background:${item.frameColor || '#FFF'};width:${item.width || 146}px;color:${col.text}"><img src="${item.image}" draggable="false" class="w-full aspect-[3/4] object-cover pointer-events-none ${f.css}" />${item.shape !== 'circle' ? `<div class="mt-1 px-0.5 flex justify-between text-[8px] font-mono uppercase opacity-85"><span class="truncate">${item.caption || ''}</span>${item.showDate ? `<span>${(item.date||'').split('•')[0]}</span>` : ''}</div>` : ''}</div></div><div class="selection-ring"></div>`;
+          } else if (item.type === 'sticker') {
+            el.innerHTML = `<div class="pointer-events-none sticker-diecut">${findStickerSvg(item.stickerId)}</div><div class="selection-ring"></div>`;
+          } else if (item.type === 'text') {
+            const fc = item.font === 'mono' ? 'font-mono text-xs' : item.font === 'serif' ? 'font-serif italic text-xl' : item.font === 'hand' ? 'font-hand text-2xl' : 'font-sans font-bold text-sm';
+            const bs = item.bg === 'white' ? 'background:#FFF;color:#111;padding:3px 10px;border-radius:999px;' : item.bg === 'black' ? 'background:#111;color:#FFF;padding:3px 10px;border-radius:999px;' : item.bg === 'tape' ? 'background:#F3E5AB;color:#2E2914;padding:3px 10px;border-radius:3px;' : `color:${item.color || '#111'};`;
+            el.innerHTML = `<div class="${fc} whitespace-nowrap pointer-events-none" style="${bs}">${item.text}</div><div class="selection-ring"></div>`;
+          }
+
+          let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, drag = false;
+          const down = e => {
+            e.stopPropagation();
+            const r = $('scrapbookCanvas').getBoundingClientRect();
+            const p = e.touches ? e.touches[0] : e;
+            sx = p.clientX; sy = p.clientY; ox = (item.x/100)*r.width; oy = (item.y/100)*r.height;
+            moved = false; drag = true;
+          };
+          const move = e => {
+            if (!drag) return;
+            const r = $('scrapbookCanvas').getBoundingClientRect();
+            const p = e.touches ? e.touches[0] : e;
+            const dx = p.clientX - sx, dy = p.clientY - sy;
+            if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+            item.x = Math.max(-10, Math.min(86, ((ox + dx)/r.width)*100));
+            item.y = Math.max(-6, Math.min(88, ((oy + dy)/r.height)*100));
+            el.style.left = `${item.x}%`; el.style.top = `${item.y}%`;
+            if (e.cancelable) e.preventDefault();
+          };
+          const up = () => {
+            if (!drag) return; drag = false;
+            if (moved) saveData(); else selectItem(item.id);
+          };
+          el.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+          el.addEventListener('touchstart', down, { passive: true }); window.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', up);
+          layer.appendChild(el);
+        });
+      }
+
+      function selectItem(id) {
+        selectedItemId = id;
+        renderScrapbook();
+        const item = getActivePage().items.find(i => i.id === id);
+        if (!item) return;
+        if (item.type === 'snap') {
+          openSnapDrawer(item);
+        } else {
+          $('itemScaleSlider').value = item.scale || 1;
+          $('itemScaleLabel').textContent = `${(item.scale||1).toFixed(1)}×`;
+          $('itemTiltSlider').value = item.rotation || 0;
+          $('itemTiltLabel').textContent = `${item.rotation||0}°`;
+          $('btnEditTextItem').classList.toggle('hidden', item.type !== 'text');
+          openDrawer('itemDrawer');
+        }
+      }
+
+      function openSnapDrawer(item) {
+        $('drawerShapePicker').innerHTML = SHAPES.map(s => `<button data-s="${s.id}" class="px-3 py-1.5 rounded-full text-[10px] font-mono shrink-0 border ${item.shape===s.id?'bg-[#111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111] border-transparent':'border-current/15 opacity-75'}">${s.label}</button>`).join('');
+        $('drawerShapePicker').querySelectorAll('button').forEach(b => b.onclick = () => { item.shape = b.dataset.s; saveData(); renderScrapbook(); openSnapDrawer(item); });
+
+        $('drawerColorPicker').innerHTML = FRAME_COLORS.map(c => `<button data-h="${c.hex}" class="w-7 h-7 rounded-full shrink-0 border-2 ${item.frameColor===c.hex?'border-accent scale-110':'border-black/15'}" style="background:${c.hex}"></button>`).join('');
+        $('drawerColorPicker').querySelectorAll('button').forEach(b => b.onclick = () => { item.frameColor = b.dataset.h; saveData(); renderScrapbook(); openSnapDrawer(item); });
+
+        $('drawerFilterPicker').innerHTML = FILTERS.map(f => `<button data-f="${f.id}" class="px-3 py-1.5 rounded-full text-[10px] font-mono shrink-0 border ${item.filter===f.id?'bg-[#111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111] border-transparent':'border-current/15 opacity-75'}">${f.label}</button>`).join('');
+        $('drawerFilterPicker').querySelectorAll('button').forEach(b => b.onclick = () => { item.filter = b.dataset.f; saveData(); renderScrapbook(); openSnapDrawer(item); });
+
+        $('snapSizeSlider').value = item.width || 146; $('snapSizeLabel').textContent = item.width || 146;
+        $('snapTiltSlider').value = item.rotation || 0; $('snapTiltLabel').textContent = `${item.rotation||0}°`;
+        $('snapCaptionInput').value = item.caption || '';
+        $('snapShowDateToggle').checked = item.showDate !== false;
+        openDrawer('snapDrawer');
+      }
+
+      /* STICKERS */
+      function renderStickerDrawer() {
+        $('stickerPackTabs').innerHTML = Object.keys(STICKER_PACKS).map(name => `<button data-p="${name}" class="px-3 py-1 rounded-full text-[10px] font-mono uppercase shrink-0 border ${activeStickerPack===name?'bg-[#111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111] border-transparent':'border-current/15 opacity-70'}">${name}</button>`).join('');
+        $('stickerPackTabs').querySelectorAll('button').forEach(b => b.onclick = () => { activeStickerPack = b.dataset.p; renderStickerDrawer(); });
+        $('stickerGrid').innerHTML = STICKER_PACKS[activeStickerPack].map(s => `<button data-id="${s.id}" class="aspect-square rounded-2xl border border-current/10 bg-black/5 dark:bg-white/5 flex items-center justify-center p-2 active:scale-90 transition">${s.svg}</button>`).join('');
+        $('stickerGrid').querySelectorAll('button').forEach(b => b.onclick = () => {
+          const page = getActivePage();
+          page.items.push({ id: 'stk-' + Date.now(), type: 'sticker', stickerId: b.dataset.id, x: 34, y: 36, scale: 1, rotation: Math.round(-8 + Math.random()*16), z: page.items.length + 1 });
+          saveData(); closeAllDrawers(); renderScrapbook(); showToast('Sticker added');
+        });
+      }
+
+      /* TEXT MODAL */
+      function openTextModal(existing = null) {
+        closeAllDrawers();
+        editingTextItemId = existing ? existing.id : null;
+        $('textModalTitle').textContent = existing ? 'Edit Text' : 'Add Text';
+        $('textInputField').value = existing ? existing.text : '';
+        textModalFont = existing ? existing.font : 'sans';
+        textModalBg = existing ? existing.bg : 'none';
+        textModalColor = existing ? existing.color : (document.documentElement.classList.contains('dark') ? '#F5F5F7' : '#111111');
+        $('textColorPicker').innerHTML = TEXT_COLORS.map(c => `<button data-c="${c}" class="w-7 h-7 rounded-full border-2" style="background:${c};border-color:${textModalColor===c?'#D92D20':'rgba(128,128,128,0.3)'}"></button>`).join('');
+        $('textColorPicker').querySelectorAll('button').forEach(b => b.onclick = () => {
+          textModalColor = b.dataset.c;
+          $('textColorPicker').querySelectorAll('button').forEach(x => x.style.borderColor = x.dataset.c === textModalColor ? '#D92D20' : 'rgba(128,128,128,0.3)');
+        });
+        $('textModal').classList.add('is-open');
+      }
+
+      /* ARCHIVE */
+      function renderArchive() {
+        $('archiveGrid').innerHTML = appData.pages.map(p => {
+          const snaps = p.items.filter(i => i.type === 'snap');
+          const preview = snaps[0]?.image;
+          return `
+            <div data-pid="${p.id}" class="rounded-2xl glass overflow-hidden shadow-sm cursor-pointer active:scale-95 transition ${p.id===appData.activePageId?'ring-2 ring-current':''}">
+              <div class="aspect-[3/4] dot-paper relative flex items-center justify-center p-2">
+                ${preview ? `<img src="${preview}" class="w-4/5 h-4/5 object-cover rounded shadow-md rotate-[-3deg]" />` : `<span class="font-mono text-[10px] opacity-40 uppercase">Empty</span>`}
+                <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-black/60 text-white text-[9px] font-mono">${snaps.length}</span>
+              </div>
+              <div class="p-2.5 flex items-center justify-between gap-1">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold truncate">${p.title}</p>
+                  <p class="text-[9px] font-mono opacity-50 uppercase truncate">${p.subtitle || 'SCRAPBOOK'}</p>
+                </div>
+                ${appData.pages.length > 1 ? `<button data-del="${p.id}" class="w-6 h-6 rounded-full text-red-500 text-xs shrink-0">✕</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        $('archiveGrid').querySelectorAll('[data-pid]').forEach(card => card.onclick = () => {
+          appData.activePageId = card.dataset.pid; saveData(); switchTab('scrapbook');
+        });
+        $('archiveGrid').querySelectorAll('[data-del]').forEach(btn => btn.onclick = e => {
+          e.stopPropagation();
+          appData.pages = appData.pages.filter(p => p.id !== btn.dataset.del);
+          if (appData.activePageId === btn.dataset.del) appData.activePageId = appData.pages[0].id;
+          saveData(); renderArchive(); showToast('Page deleted');
+        });
+      }
+
+      /* PNG EXPORT */
+      function loadImg(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; }); }
+      async function exportScrapbookPNG() {
+        const page = getActivePage(), W = 1080, H = 1440, dark = document.documentElement.classList.contains('dark');
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = dark ? '#0D0D0F' : '#F4F3EF'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = dark ? '#2A2A30' : '#C8C4BA';
+        for (let x = 28; x < W; x += 36) for (let y = 28; y < H; y += 36) { ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI*2); ctx.fill(); }
+        ctx.fillStyle = dark ? '#F5F5F7' : '#111111'; ctx.font = 'bold 28px "Space Mono", monospace';
+        ctx.fillText(`STAMPBOOK • ${page.title.toUpperCase()}`, 48, 72);
+        const sorted = [...page.items].sort((a,b) => (a.z||1) - (b.z||1));
+        for (const item of sorted) {
+          const cx = (item.x/100)*(W-220)+170, cy = (item.y/100)*(H-300)+230;
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(((item.rotation||0)*Math.PI)/180);
+          if (item.type === 'snap') {
+            const img = await loadImg(item.image);
+            const sw = (item.width||146)*2.1, sh = item.shape === 'circle' ? sw : sw*1.32;
+            ctx.fillStyle = item.frameColor || '#FFF';
+            if (item.shape === 'circle') {
+              ctx.beginPath(); ctx.arc(0,0,sw/2,0,Math.PI*2); ctx.fill();
+              ctx.beginPath(); ctx.arc(0,0,sw/2-14,0,Math.PI*2); ctx.clip();
+              ctx.drawImage(img,-sw/2+14,-sw/2+14,sw-28,sw-28);
+            } else {
+              ctx.fillRect(-sw/2,-sh/2,sw,sh);
+              ctx.filter = (FILTERS.find(f=>f.id===item.filter)||FILTERS[0]).canvas;
+              ctx.drawImage(img,-sw/2+16,-sh/2+16,sw-32,sh-64);
+              ctx.filter = 'none';
+            }
+          } else if (item.type === 'text') {
+            ctx.scale((item.scale||1)*2, (item.scale||1)*2);
+            ctx.font = item.font==='mono'?'bold 16px "Space Mono"':item.font==='serif'?'italic 24px "Instrument Serif"':item.font==='hand'?'bold 28px "Caveat"':'bold 18px "Inter"';
+            ctx.textAlign = 'center'; ctx.fillStyle = item.color || '#111'; ctx.fillText(item.text, 0, 6);
+          } else if (item.type === 'sticker') {
+            const raw = findStickerSvg(item.stickerId);
+            if (raw) {
+              const url = URL.createObjectURL(new Blob([raw], { type: 'image/svg+xml' }));
+              try { const s = await loadImg(url); const sc = (item.scale||1)*2; ctx.drawImage(s, -s.width*sc/2, -s.height*sc/2, s.width*sc, s.height*sc); }
+              finally { URL.revokeObjectURL(url); }
+            }
+          }
+          ctx.restore();
+        }
+        const a = document.createElement('a'); a.download = `stampbook-${page.dateKey}.png`; a.href = c.toDataURL('image/png'); a.click();
+        showToast('Exported PNG ✓');
+      }
+
+      /* INIT ALL LISTENERS ON DOMContentLoaded */
+      document.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        loadData();
+        buildCameraPopovers();
+        renderVfShapeOverlay();
+        initRoller();
+        initCamera();
+
+        $('liveTimestamp').textContent = formatDateLabel();
+        setInterval(() => { $('liveTimestamp').textContent = formatDateLabel(); }, 15000);
+
+        $('headerPagePill').onclick = () => switchTab('archive');
+        $('btnTheme').onclick = () => {
+          const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+          applyTheme(next); localStorage.setItem(THEME_KEY, next); render3DRoller();
+        };
+        $('btnFlip').onclick = () => { facingMode = facingMode === 'environment' ? 'user' : 'environment'; if (!isDemoMode) initCamera(); };
+        $('btnFlash').onclick = () => {
+          flashOn = !flashOn;
+          $('btnFlash').classList.toggle('text-amber-400', flashOn);
+        };
+
+        $('dotFilter').onclick = e => { e.stopPropagation(); togglePopover('popFilter', 'dotFilter'); };
+        $('dotShape').onclick = e => { e.stopPropagation(); togglePopover('popShape', 'dotShape'); };
+        $('dotZoom').onclick = e => { e.stopPropagation(); togglePopover('popZoom', 'dotZoom'); };
+        $('vfTapArea').addEventListener('click', e => {
+          if (!e.target.closest('.vf-popover')) closeAllPopovers();
+        });
+        $('btnShutter').onclick = captureSnap;
+        $('nativeCamInput').onchange = e => {
+          const file = e.target.files[0]; if (!file) return;
+          const rd = new FileReader();
+          rd.onload = ev => addSnapToActivePage(ev.target.result);
+          rd.readAsDataURL(file);
+        };
+
+        $('navSnap').onclick = () => switchTab('snap');
+        $('navScrapbook').onclick = () => switchTab('scrapbook');
+        $('navArchive').onclick = () => switchTab('archive');
+
+        $('sheetBackdrop').onclick = closeAllDrawers;
+        document.querySelectorAll('[data-close-drawers]').forEach(b => b.onclick = closeAllDrawers);
+
+        /* Scrapbook FAB */
+        $('fabMain').onclick = e => {
+          e.stopPropagation();
+          const open = $('fabMenu').classList.toggle('is-open');
+          $('fabPlusIcon').style.transform = open ? 'rotate(45deg)' : 'rotate(0deg)';
+        };
+        $('fabStickers').onclick = () => { $('fabMenu').classList.remove('is-open'); $('fabPlusIcon').style.transform = 'rotate(0deg)'; renderStickerDrawer(); openDrawer('stickerDrawer'); };
+        $('fabText').onclick = () => { $('fabMenu').classList.remove('is-open'); $('fabPlusIcon').style.transform = 'rotate(0deg)'; openTextModal(); };
+        $('fabShuffle').onclick = () => {
+          const p = getActivePage();
+          p.items.forEach((it, i) => { it.x = Math.round(8 + ((i*29)%56)); it.y = Math.round(12 + ((i*23)%56)); it.rotation = Math.round(-10 + Math.random()*20); });
+          saveData(); renderScrapbook(); showToast('Shuffled');
+        };
+        $('fabExport').onclick = () => { $('fabMenu').classList.remove('is-open'); $('fabPlusIcon').style.transform = 'rotate(0deg)'; exportScrapbookPNG(); };
+
+        $('scrapbookCanvas').onclick = e => {
+          if (e.target.id === 'scrapbookCanvas' || e.target.id === 'canvasItemsLayer') {
+            selectedItemId = null; closeAllDrawers(); renderScrapbook();
+            $('fabMenu').classList.remove('is-open'); $('fabPlusIcon').style.transform = 'rotate(0deg)';
+          }
+        };
+
+        /* Snap Drawer Inputs */
+        const syncSnap = () => {
+          const it = getActivePage().items.find(i => i.id === selectedItemId); if (!it) return;
+          it.width = parseInt($('snapSizeSlider').value, 10);
+          it.rotation = parseInt($('snapTiltSlider').value, 10);
+          it.caption = $('snapCaptionInput').value;
+          it.showDate = $('snapShowDateToggle').checked;
+          $('snapSizeLabel').textContent = it.width;
+          $('snapTiltLabel').textContent = `${it.rotation}°`;
+          saveData(); renderScrapbook();
+        };
+        $('snapSizeSlider').oninput = syncSnap;
+        $('snapTiltSlider').oninput = syncSnap;
+        $('snapCaptionInput').oninput = syncSnap;
+        $('snapShowDateToggle').onchange = syncSnap;
+
+        $('btnSnapFront').onclick = $('btnItemFront').onclick = () => {
+          const p = getActivePage(), it = p.items.find(i => i.id === selectedItemId); if (!it) return;
+          it.z = p.items.reduce((m, i) => Math.max(m, i.z||1), 1) + 1; saveData(); renderScrapbook();
+        };
+        $('btnSnapBack').onclick = () => {
+          const p = getActivePage(), it = p.items.find(i => i.id === selectedItemId); if (!it) return;
+          it.z = 0; p.items.forEach(i => { if (i.id !== it.id) i.z = (i.z||1) + 1; }); saveData(); renderScrapbook();
+        };
+        $('btnSnapDelete').onclick = $('btnItemDelete').onclick = () => {
+          const p = getActivePage(); p.items = p.items.filter(i => i.id !== selectedItemId);
+          selectedItemId = null; closeAllDrawers(); saveData(); renderScrapbook(); showToast('Removed');
+        };
+        $('itemScaleSlider').oninput = $('itemTiltSlider').oninput = () => {
+          const it = getActivePage().items.find(i => i.id === selectedItemId); if (!it) return;
+          it.scale = parseFloat($('itemScaleSlider').value); it.rotation = parseInt($('itemTiltSlider').value, 10);
+          $('itemScaleLabel').textContent = `${it.scale.toFixed(1)}×`; $('itemTiltLabel').textContent = `${it.rotation}°`;
+          saveData(); renderScrapbook();
+        };
+        $('btnEditTextItem').onclick = () => {
+          const it = getActivePage().items.find(i => i.id === selectedItemId);
+          if (it && it.type === 'text') openTextModal(it);
+        };
+
+        /* Text Modal Controls */
+        $('btnCloseTextModal').onclick = () => $('textModal').classList.remove('is-open');
+        $('textFontPicker').querySelectorAll('button').forEach(b => b.onclick = () => { textModalFont = b.dataset.font; });
+        $('textBgPicker').querySelectorAll('button').forEach(b => b.onclick = () => { textModalBg = b.dataset.bg; });
+        $('btnConfirmText').onclick = () => {
+          const val = $('textInputField').value.trim();
+          if (!val) { $('textModal').classList.remove('is-open'); return; }
+          const p = getActivePage();
+          if (editingTextItemId) {
+            const it = p.items.find(i => i.id === editingTextItemId);
+            if (it) { it.text = val; it.font = textModalFont; it.bg = textModalBg; it.color = textModalColor; }
+          } else {
+            p.items.push({ id: 'txt-' + Date.now(), type: 'text', text: val, font: textModalFont, bg: textModalBg, color: textModalColor, x: 24, y: 42, scale: 1.1, rotation: 0, z: p.items.length + 1 });
+          }
+          saveData(); $('textModal').classList.remove('is-open'); renderScrapbook();
+        };
+
+        /* Archive Modal */
+        $('btnNewPage').onclick = () => { $('newPageTitleInput').value = ''; $('pageModal').classList.add('is-open'); };
+        $('btnCancelPage').onclick = () => $('pageModal').classList.remove('is-open');
+        $('btnCreatePage').onclick = () => {
+          const title = $('newPageTitleInput').value.trim() || formatPageDateTitle(new Date());
+          const id = 'page-' + Date.now();
+          appData.pages.unshift({ id, dateKey: getLocalDateKey(new Date()), title, subtitle: 'NEW PAGE', createdAt: Date.now(), items: [] });
+          appData.activePageId = id; saveData(); $('pageModal').classList.remove('is-open'); renderArchive(); showToast(`Created "${title}"`);
+        };
+      });
+    })();
+  </script>
+</body>
+</html>
