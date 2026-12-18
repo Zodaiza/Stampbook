@@ -3,20 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#F4F3EF" id="metaThemeColor" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <meta name="theme-color" content="#0D0D0F" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Stampbook" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>STAMPBOOK — Instant Picture Diary</title>
-
-  <link rel="manifest" href='data:application/manifest+json,{
-    "name": "STAMPBOOK",
-    "short_name": "STAMPBOOK",
-    "start_url": ".",
-    "display": "standalone",
-    "background_color": "#F4F3EF",
-    "theme_color": "#111111",
-    "orientation": "portrait"
-  }' />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -670,20 +664,36 @@
       </div>
       <p class="font-mono text-[10px] uppercase opacity-55 mb-1.5">Ink Color</p>
       <div class="flex items-center gap-2 mb-4" id="textColorPicker"></div>
-      <button id="btnConfirmText" class="w-full py-2.5 rounded-xl bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-xs font-semibold">
-        Place on Scrapbook
-      </button>
+      <button id="btnConfirmText" class="w-full py-2.5 rounded-xl bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-xs font-semibold">Add to Page</button>
     </div>
   </div>
 
   <!-- MODAL: NEW PAGE -->
   <div id="pageModal" class="modal-overlay">
-    <div class="glass w-full max-w-xs rounded-3xl p-4 shadow-2xl">
-      <h3 class="font-mono text-xs uppercase tracking-widest font-bold mb-3">New Scrapbook Page</h3>
-      <input id="newPageTitleInput" type="text" maxlength="28" placeholder="e.g., Weekend Trip" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 border border-current/10 text-sm focus:outline-none mb-3" />
+    <div class="glass w-full max-w-sm rounded-3xl p-4 shadow-2xl">
+      <h3 class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75 mb-3">New Scrapbook Page</h3>
+      <input id="newPageTitleInput" type="text" maxlength="28" placeholder="Page title (e.g. Weekend Trip)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 border border-current/10 text-sm focus:outline-none mb-3" />
       <div class="flex gap-2">
-        <button id="btnCancelPage" class="flex-1 py-2 rounded-xl border border-current/15 text-xs font-semibold">Cancel</button>
-        <button id="btnCreatePage" class="flex-1 py-2 rounded-xl bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-xs font-semibold">Create</button>
+        <button id="btnCancelPage" class="flex-1 py-2.5 rounded-xl border border-current/15 text-xs font-semibold">Cancel</button>
+        <button id="btnCreatePage" class="flex-1 py-2.5 rounded-xl bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-xs font-semibold">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORT PNG PREVIEW -->
+  <div id="exportModal" class="modal-overlay">
+    <div class="glass w-full max-w-sm rounded-3xl p-4 shadow-2xl flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75">Export Preview</span>
+        <button id="btnCloseExportModal" class="w-7 h-7 rounded-full border border-current/15 flex items-center justify-center text-xs">✕</button>
+      </div>
+      <div class="rounded-2xl overflow-hidden border border-current/10 bg-black/10 flex items-center justify-center max-h-[55dvh]">
+        <img id="exportPreviewImg" alt="Exported Scrapbook Page" class="w-full h-auto max-h-[55dvh] object-contain" />
+      </div>
+      <p class="text-[10px] font-mono opacity-60 text-center">Long-press image to save to Gallery</p>
+      <div class="flex gap-2">
+        <button id="btnShareExport" class="hidden flex-1 py-2.5 rounded-xl border border-current/15 text-xs font-semibold">Share</button>
+        <a id="btnDownloadExport" download="stampbook.png" class="flex-1 py-2.5 rounded-xl bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-xs font-semibold text-center">Download PNG</a>
       </div>
     </div>
   </div>
@@ -770,30 +780,36 @@
         ],
         'Retro Icons': [
           { id: 'r-cam', svg: `<svg viewBox="0 0 110 86" width="80" height="62"><rect x="6" y="16" width="98" height="64" rx="12" fill="#FFF"/><rect x="12" y="22" width="86" height="52" rx="8" fill="#2B2C30"/><circle cx="55" cy="48" r="16" fill="#C9C5BB"/><circle cx="55" cy="48" r="9" fill="#18181B"/><rect x="74" y="27" width="12" height="6" rx="2" fill="#D94136"/></svg>` },
-          { id: 'r-vinyl', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="41" fill="#FFF"/><circle cx="48" cy="48" r="35" fill="#1E1D21"/><circle cx="48" cy="48" r="12" fill="#D94136"/><circle cx="48" cy="48" r="3.5" fill="#FFF"/></svg>` },
-          { id: 'r-ticket', svg: `<svg viewBox="0 0 130 66" width="96" height="48"><path d="M8 8h114v14a6 6 0 0 0 0 22v14H8V44a6 6 0 0 0 0-22V8z" fill="#F2E2A8" stroke="#3E351A" stroke-width="2"/><text x="65" y="38" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="14" fill="#3E351A">ADMIT 1</text></svg>` },
-          { id: 'r-plane', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="38" fill="#FFF"/><path d="M16 46L80 20L60 76L44 54Z" fill="#DCE8F2" stroke="#2E241C" stroke-width="2.4" stroke-linejoin="round"/></svg>` }
+          { id: 'r-vinyl', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="41" fill="#FFF"/><circle cx="48" cy="48" r="35" fill="#1E1D21"/><circle cx="48" cy="48" r="12" fill="#D94136"/><circle cx="48" cy="48" r="3.5" fill="#FFF"/></svg>` }
         ]
       };
 
-      let appData = { activePageId: null, pages: [] };
+      const $ = id => document.getElementById(id);
+
+      let appData = { activePageId: '', pages: [] };
       let activeFilter = 'normal';
       let activeShape = 'stamp';
+      let activeStickerPack = 'Mood Smileys';
       let activeStream = null;
       let facingMode = 'environment';
       let flashOn = false;
-      let currentZoom = 1;
       let isDemoMode = false;
       let demoAnim = null;
+      let currentZoom = 1;
+      let wheelAngle = 0;
+      let wheelVelocity = 0;
+      let wheelDragging = false;
+      let wheelTargetZoom = null;
+      let wheelRaf = null;
+      let lastNotch = -1;
       let selectedItemId = null;
-      let activeStickerPack = Object.keys(STICKER_PACKS)[0];
-      let textModalFont = 'sans', textModalBg = 'none', textModalColor = '#111111', editingTextItemId = null;
-      let wheelAngle = 0, wheelVelocity = 0, wheelTargetZoom = null, wheelRaf = null, wheelDragging = false, lastNotch = 10;
-
-      const $ = id => document.getElementById(id);
+      let editingTextItemId = null;
+      let textModalFont = 'sans';
+      let textModalBg = 'none';
+      let textModalColor = '#111111';
 
       function getLocalDateKey(d = new Date()) {
-        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
       function formatPageDateTitle(d = new Date()) {
         const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1475,6 +1491,7 @@
         };
 
         /* Text Modal Controls */
+        $('btnCloseExportModal').onclick = () => $('exportModal').classList.remove('is-open');
         $('btnCloseTextModal').onclick = () => $('textModal').classList.remove('is-open');
         $('textFontPicker').querySelectorAll('button').forEach(b => b.onclick = () => { textModalFont = b.dataset.font; });
         $('textBgPicker').querySelectorAll('button').forEach(b => b.onclick = () => { textModalBg = b.dataset.bg; });
@@ -1502,6 +1519,13 @@
         };
       });
     })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
