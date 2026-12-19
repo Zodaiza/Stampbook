@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="light">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -43,15 +43,25 @@
       --bg-paper: #F4F3EF;
       --dot-color: #C8C4BA;
       --ink-color: #111111;
-      --surface-bg: rgba(255, 255, 255, 0.94);
-      --border-subtle: rgba(17, 17, 17, 0.10);
+      --surface-bg: rgba(255, 255, 255, 0.78);
+      --border-subtle: rgba(17, 17, 17, 0.12);
+      --glass-highlight: rgba(255, 255, 255, 0.65);
     }
     html.dark {
-      --bg-paper: #0D0D0F;
-      --dot-color: #2A2A30;
+      --bg-paper: #09090B;
+      --dot-color: #242429;
       --ink-color: #F5F5F7;
-      --surface-bg: rgba(22, 22, 26, 0.96);
-      --border-subtle: rgba(255, 255, 255, 0.12);
+      --surface-bg: rgba(24, 24, 28, 0.58);
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --glass-highlight: rgba(255, 255, 255, 0.18);
+    }
+    html.dark {
+      --bg-paper: #050507;
+      --dot-color: rgba(255, 255, 255, 0.06);
+      --ink-color: #F5F5F7;
+      --surface-bg: rgba(28, 28, 36, 0.38);
+      --border-subtle: rgba(255, 255, 255, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.32);
     }
 
     * { box-sizing: border-box; }
@@ -72,16 +82,42 @@
 
     .dot-paper {
       background-color: var(--bg-paper);
-      background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
-      background-size: 20px 20px;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(110, 125, 255, 0.14), transparent 45%),
+        radial-gradient(circle at 82% 88%, rgba(255, 110, 160, 0.10), transparent 45%),
+        radial-gradient(var(--dot-color) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
     }
 
     .glass {
-      background: var(--surface-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, var(--surface-bg) 100%);
+      backdrop-filter: blur(40px) saturate(210%);
+      -webkit-backdrop-filter: blur(40px) saturate(210%);
       border: 1px solid var(--border-subtle);
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 14px 38px rgba(0, 0, 0, 0.42);
     }
+    html.dark .glass {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(24, 24, 30, 0.42) 55%, rgba(12, 12, 16, 0.52) 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.30),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 18px 44px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Slide-in animations when switching tabs */
+    @keyframes slideInRight {
+      from { transform: translateX(36px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideInLeft {
+      from { transform: translateX(-36px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .tab-slide-right { animation: slideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .tab-slide-left { animation: slideInLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
     /* STRICT HIDING: Drawers & popovers MUST be display:none until .is-open */
     .sheet-backdrop {
@@ -194,15 +230,15 @@
     .filter-normal { filter: none; }
     .filter-bw { filter: grayscale(100%) contrast(1.22) brightness(1.02); }
     .filter-vintage { filter: sepia(0.38) contrast(0.95) brightness(1.03) saturate(0.85); }
-    .filter-polaroid { filter: contrast(0.9) brightness(1.08) saturate(0.78) hue-rotate(-4deg); }
-    .filter-warm { filter: sepia(0.2) saturate(1.32) contrast(1.05) brightness(1.02); }
-
-    /* Snap Shapes */
-    .snap-shadow {
-      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.16)) drop-shadow(0 2px 4px rgba(0,0,0,0.08));
+    .shape-none {
+      padding: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: transparent !important;
     }
-    html.dark .snap-shadow {
-      filter: drop-shadow(0 10px 18px rgba(0,0,0,0.55));
+    .shape-none img {
+      border-radius: 10px;
+      display: block;
     }
     .shape-stamp {
       padding: 9px;
@@ -256,57 +292,55 @@
       cursor: grab;
       transform-origin: center center;
     }
-    .canvas-item.selected {
-      z-index: 400 !important;
-      filter: drop-shadow(0 14px 26px rgba(0,0,0,0.28));
-    }
-    .selection-ring {
-      position: absolute;
-      inset: -5px;
-      border: 1.5px dashed var(--ink-color);
-      border-radius: 12px;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .canvas-item.selected .selection-ring { opacity: 1; }
-
-    /* 3D Cylindrical Roller Bezel */
-    .roller-bezel {
+    /* 3D Cylindrical Vertical Roller Bezel (outside, left of camera) */
+    .roller-bezel-vertical {
       position: relative;
-      width: 268px;
-      padding: 6px 10px 5px 10px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, #E8E6E1 0%, #D2CFC7 100%);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 6px 18px rgba(0,0,0,0.18);
+      flex-shrink: 0;
+      z-index: 25;
+      width: 34px;
+      height: 168px;
+      padding: 6px 4px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(20,20,26,0.58) 100%);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid rgba(255,255,255,0.26);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 10px 26px rgba(0,0,0,0.48);
       touch-action: none;
-      cursor: ew-resize;
+      cursor: ns-resize;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
     }
-    html.dark .roller-bezel {
-      background: linear-gradient(180deg, #2A2A30 0%, #16161A 100%);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 8px 22px rgba(0,0,0,0.6);
-    }
-    .roller-slot {
+    .roller-slot-vertical {
       position: relative;
+      flex: 1;
       width: 100%;
-      height: 36px;
-      border-radius: 10px;
+      border-radius: 9999px;
       overflow: hidden;
-      background: #1B1B1F;
-      box-shadow: inset 0 4px 10px rgba(0,0,0,0.85), inset 0 -3px 6px rgba(0,0,0,0.7);
+      background: rgba(12, 12, 16, 0.72);
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.75), inset 0 -3px 8px rgba(0,0,0,0.75);
     }
     #rollerCanvas { width: 100%; height: 100%; display: block; }
-    .roller-needle {
+    .roller-needle-h {
       position: absolute;
-      top: 2px; bottom: 2px; left: 50%;
-      width: 2.5px;
-      transform: translateX(-50%);
-      background: linear-gradient(180deg, #FF5A4E 0%, #D92D20 50%, #9E1C13 100%);
+      left: 2px; right: 2px; top: 50%;
+      height: 2.5px;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, #FF5A4E 0%, #FFFFFF 50%, #FF5A4E 100%);
       border-radius: 9999px;
       pointer-events: none;
-      box-shadow: 0 0 8px rgba(217,45,32,0.9);
+      box-shadow: 0 0 8px rgba(255, 90, 78, 0.9);
     }
-    .roller-ticks-wrap { position: relative; height: 12px; margin-top: 3px; }
-    #rollerTicksCanvas { width: 100%; height: 100%; display: block; }
+    .roller-zoom-badge {
+      font-size: 9px;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
 
     .sticker-diecut {
       filter: drop-shadow(0 3px 5px rgba(0,0,0,0.18));
@@ -373,78 +407,90 @@
   <main class="flex-1 relative min-h-0 overflow-hidden">
 
     <!-- ==================== TAB 1: SNAP ==================== -->
-    <section id="viewSnap" class="absolute inset-0 flex flex-col justify-between px-4 pb-2 pt-1">
+    <section id="viewSnap" class="absolute inset-0 flex flex-col justify-between px-4 pb-3 pt-1">
 
       <!-- Clean Live Viewfinder -->
-      <div id="vfTapArea" class="flex-1 min-h-0 flex items-center justify-center relative">
-        <div class="relative w-full max-w-[340px] aspect-[3/4] max-h-full rounded-[28px] overflow-hidden bg-neutral-900 shadow-2xl border border-black/15 dark:border-white/10">
-          <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover origin-center transition-transform duration-150 filter-normal"></video>
-          <canvas id="demoViewfinder" class="hidden w-full h-full object-cover filter-normal"></canvas>
-
-          <!-- Status dot top-left -->
-          <div class="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-sm z-10 pointer-events-none">
-            <span id="camStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="camStatusText" class="text-[9px] font-mono uppercase tracking-wider text-white/90">READY</span>
+      <div id="vfTapArea" class="flex-1 min-h-0 flex flex-col items-center justify-center relative gap-3">
+        <div class="w-full flex-1 min-h-0 flex items-center justify-center gap-3 max-w-[420px]">
+          <!-- Vertical 3D Zoom Roller Outside Left Side of Cam -->
+          <div id="rollerDial" class="roller-bezel-vertical" aria-label="Vertical zoom roller">
+            <span id="zoomReadout" class="roller-zoom-badge">1.0×</span>
+            <div class="roller-slot-vertical">
+              <canvas id="rollerCanvas"></canvas>
+              <div class="roller-needle-h"></div>
+            </div>
           </div>
 
-          <!-- Pre-snap Frame Shape Overlay -->
-          <div id="vfShapeOverlay" class="absolute inset-0 pointer-events-none z-10 flex items-center justify-center p-4"></div>
+          <div id="vfCard" class="relative flex-1 min-w-0 max-w-[300px] aspect-[3/4] max-h-full rounded-[32px] overflow-hidden bg-neutral-900 shadow-2xl border border-white/20">
+            <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover origin-center transition-transform duration-150 filter-normal"></video>
+            <canvas id="demoViewfinder" class="hidden w-full h-full object-cover filter-normal"></canvas>
 
-          <!-- Timestamp Pill -->
-          <div class="absolute bottom-3 left-0 right-0 flex justify-center pointer-events-none z-10">
-            <span id="liveTimestamp" class="font-mono text-[9px] tracking-[0.18em] text-white/90 bg-black/45 backdrop-blur-sm px-2.5 py-0.5 rounded-full">
-              18 DEC • 13:50
-            </span>
+            <!-- Status dot top-left -->
+            <div class="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md z-10 pointer-events-none border border-white/15">
+              <span id="camStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="camStatusText" class="text-[9px] font-mono uppercase tracking-wider text-white/90">READY</span>
+            </div>
+
+            <!-- Gesture Hint top-right -->
+            <div class="absolute top-3 right-3 px-2 py-1 rounded-full bg-black/35 backdrop-blur-md z-10 pointer-events-none border border-white/10">
+              <span id="vfBadgeText" class="text-[9px] font-mono uppercase tracking-wider text-white/85">NORMAL • STAMP</span>
+            </div>
+
+            <!-- Pre-snap Frame Shape Overlay -->
+            <div id="vfShapeOverlay" class="absolute inset-0 pointer-events-none z-10 flex items-center justify-center p-4"></div>
+
+            <!-- Timestamp Pill -->
+            <div class="absolute bottom-3 left-0 right-0 flex justify-center pointer-events-none z-10">
+              <span id="liveTimestamp" class="font-mono text-[9px] tracking-[0.18em] text-white/90 bg-black/45 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-white/10">
+                19 DEC • 16:59
+              </span>
+            </div>
+
+            <div id="flashOverlay" class="absolute inset-0 bg-white opacity-0 pointer-events-none z-20"></div>
           </div>
 
-          <div id="flashOverlay" class="absolute inset-0 bg-white opacity-0 pointer-events-none z-20"></div>
+          <!-- Vertical 3-Button Column Outside Right Side of Cam -->
+          <div class="flex flex-col items-center justify-center gap-3.5 shrink-0 w-[46px] relative z-30">
+            <!-- Filter Dot -->
+            <button id="dotFilter" aria-label="Filters" class="dot-btn glass shadow-sm">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                <circle cx="12" cy="8" r="4"></circle>
+                <circle cx="8" cy="15" r="4"></circle>
+                <circle cx="16" cy="15" r="4"></circle>
+              </svg>
+            </button>
+
+            <!-- Frame Shape Dot -->
+            <button id="dotShape" aria-label="Frame Shape" class="dot-btn glass shadow-sm">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-dasharray="3 2.5" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+              </svg>
+            </button>
+
+            <!-- Native Camera / Fallback Upload Dot -->
+            <label aria-label="Native camera" class="dot-btn glass shadow-sm cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <input id="nativeCamInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+          </div>
         </div>
+
+        <!-- Quick Caption Input in Cam View -->
+        <input id="camCaptionInput" type="text" maxlength="32" placeholder="Add caption for this snap..."
+          class="w-full max-w-[300px] px-4 py-2.5 rounded-full glass text-xs placeholder:opacity-50 focus:outline-none text-center shrink-0" />
 
         <!-- Floating Popover: Filters -->
         <div id="popFilter" class="vf-popover glass rounded-full p-2 gap-1.5 items-center shadow-xl"></div>
 
         <!-- Floating Popover: Frame Shapes -->
         <div id="popShape" class="vf-popover glass rounded-full p-2 gap-1.5 items-center shadow-xl overflow-x-auto no-scrollbar"></div>
-
-        <!-- Floating Popover: 3D Zoom Roller -->
-        <div id="popZoom" class="vf-popover glass rounded-2xl p-3 flex-col items-center gap-2 shadow-2xl">
-          <div id="rollerDial" class="roller-bezel" aria-label="3D Zoom roller wheel">
-            <div class="roller-slot">
-              <canvas id="rollerCanvas"></canvas>
-              <div class="roller-needle"></div>
-            </div>
-            <div class="roller-ticks-wrap">
-              <canvas id="rollerTicksCanvas"></canvas>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5" id="zoomPresets">
-            <button data-z="1" class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border border-current/15">1×</button>
-            <button data-z="1.5" class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border border-current/15">1.5×</button>
-            <button data-z="2" class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border border-current/15">2×</button>
-            <button data-z="3" class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border border-current/15">3×</button>
-          </div>
-        </div>
       </div>
 
-      <!-- Minimal Circular Floating Dot-Button Dock -->
-      <div class="w-full max-w-[340px] mx-auto pt-3 pb-1 flex items-center justify-between px-1 shrink-0 relative z-30">
-        <!-- Filter Dot -->
-        <button id="dotFilter" aria-label="Filters" class="dot-btn glass shadow-sm">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-            <circle cx="12" cy="8" r="4"></circle>
-            <circle cx="8" cy="15" r="4"></circle>
-            <circle cx="16" cy="15" r="4"></circle>
-          </svg>
-        </button>
-
-        <!-- Frame Shape Dot -->
-        <button id="dotShape" aria-label="Frame Shape" class="dot-btn glass shadow-sm">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-dasharray="3 2.5" stroke-linejoin="round">
-            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-          </svg>
-        </button>
-
-        <!-- Central Double-Ring Shutter -->
+      <!-- Centered Shutter Button -->
+      <div class="w-full mx-auto pt-1 pb-1 flex items-center justify-center shrink-0 relative z-30">
         <button id="btnShutter" aria-label="Capture Snap" class="active:scale-95 transition">
           <span class="w-[68px] h-[68px] rounded-full border-[3px] border-[#111111] dark:border-[#F5F5F7] p-1 flex items-center justify-center shadow-lg">
             <span class="w-full h-full rounded-full bg-[#111111] dark:bg-[#F5F5F7] flex items-center justify-center">
@@ -452,20 +498,6 @@
             </span>
           </span>
         </button>
-
-        <!-- Zoom Dot -->
-        <button id="dotZoom" aria-label="Zoom" class="dot-btn glass shadow-sm font-mono text-[10px] font-bold">
-          <span id="zoomReadout">1.0×</span>
-        </button>
-
-        <!-- Native Camera / Fallback Upload Dot -->
-        <label aria-label="Native camera" class="dot-btn glass shadow-sm cursor-pointer">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-            <circle cx="12" cy="13" r="4"></circle>
-          </svg>
-          <input id="nativeCamInput" type="file" accept="image/*" capture="environment" class="hidden" />
-        </label>
       </div>
     </section>
 
@@ -491,6 +523,14 @@
         <!-- Clean Expandable Circular Tools FAB -->
         <div class="absolute right-3 bottom-3 z-30 flex flex-col items-center">
           <div id="fabMenu" class="fab-menu">
+            <button id="fabDeletePage" title="Delete Page" class="dot-btn glass shadow-lg text-red-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+            </button>
             <button id="fabExport" title="Export PNG" class="dot-btn glass shadow-lg text-[9px] font-mono font-bold">PNG</button>
             <button id="fabShuffle" title="Shuffle" class="dot-btn glass shadow-lg">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -680,6 +720,34 @@
     </div>
   </div>
 
+  <!-- MODAL: EDIT PAGE DETAILS -->
+  <div id="editPageModal" class="modal-overlay">
+    <div class="glass w-full max-w-sm rounded-3xl p-4 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75">Edit Page Details</h3>
+        <button id="btnCloseEditPage" class="w-7 h-7 rounded-full border border-current/15 flex items-center justify-center text-xs">✕</button>
+      </div>
+      <div class="space-y-2.5 mb-4">
+        <div>
+          <label class="block font-mono text-[10px] uppercase opacity-55 mb-1">Page Name</label>
+          <input id="editPageTitleInput" type="text" maxlength="28" placeholder="e.g. Weekend Trip" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 border border-current/10 text-sm focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] uppercase opacity-55 mb-1">Date</label>
+          <input id="editPageDateInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 border border-current/10 text-sm focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] uppercase opacity-55 mb-1">Subtitle</label>
+          <input id="editPageSubtitleInput" type="text" maxlength="32" placeholder="e.g. Coffee & evening walk" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 border border-current/10 text-sm focus:outline-none" />
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button id="btnCancelEditPage" class="flex-1 py-2.5 rounded-xl border border-current/15 text-xs font-semibold">Cancel</button>
+        <button id="btnSaveEditPage" class="flex-1 py-2.5 rounded-xl bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-xs font-semibold">Save</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: EXPORT PNG PREVIEW -->
   <div id="exportModal" class="modal-overlay">
     <div class="glass w-full max-w-sm rounded-3xl p-4 shadow-2xl flex flex-col gap-3">
@@ -720,6 +788,7 @@
       ];
 
       const SHAPES = [
+        { id: 'none', label: 'Borderless' },
         { id: 'stamp', label: 'Stamp' },
         { id: 'polaroid', label: 'Polaroid' },
         { id: 'circle', label: 'Circle' },
@@ -804,9 +873,11 @@
       let lastNotch = -1;
       let selectedItemId = null;
       let editingTextItemId = null;
+      let editingPageId = null;
       let textModalFont = 'sans';
       let textModalBg = 'none';
       let textModalColor = '#111111';
+      let currentTab = 'snap';
 
       function getLocalDateKey(d = new Date()) {
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -829,11 +900,15 @@
 
       /* THEME */
       function initTheme() {
-        applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+        applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
       }
       function applyTheme(mode) {
         document.documentElement.classList.toggle('dark', mode === 'dark');
-        $('metaThemeColor').setAttribute('content', mode === 'dark' ? '#0D0D0F' : '#F4F3EF');
+        $('metaThemeColor').setAttribute('content', mode === 'dark' ? '#09090B' : '#F4F3EF');
+      }
+      function applyTheme(mode) {
+        document.documentElement.classList.toggle('dark', mode === 'dark');
+        $('metaThemeColor').setAttribute('content', mode === 'dark' ? '#060608' : '#F4F3EF');
       }
 
       /* STORAGE & DAILY ROLLOVER */
@@ -904,8 +979,8 @@
 
       /* TABS & STRICT DRAWER/POPOVER CONTROL */
       function closeAllPopovers() {
-        ['popFilter', 'popShape', 'popZoom'].forEach(id => $(id).classList.remove('is-open'));
-        ['dotFilter', 'dotShape', 'dotZoom'].forEach(id => $(id).classList.remove('active-dot'));
+        ['popFilter', 'popShape'].forEach(id => $(id).classList.remove('is-open'));
+        ['dotFilter', 'dotShape'].forEach(id => $(id).classList.remove('active-dot'));
       }
       function togglePopover(popId, btnId) {
         const pop = $(popId);
@@ -914,7 +989,6 @@
         if (willOpen) {
           pop.classList.add('is-open');
           $(btnId).classList.add('active-dot');
-          if (popId === 'popZoom') { resizeRollerCanvases(); render3DRoller(); }
         }
       }
       function closeAllDrawers() {
@@ -927,6 +1001,10 @@
         $(id).classList.add('is-open');
       }
       function switchTab(tab) {
+        if (tab === currentTab) return;
+        const order = { snap: 0, scrapbook: 1, archive: 2 };
+        const dirClass = order[tab] > order[currentTab] ? 'tab-slide-right' : 'tab-slide-left';
+        currentTab = tab;
         closeAllPopovers();
         closeAllDrawers();
         selectedItemId = null;
@@ -936,17 +1014,103 @@
         const navs = { snap: 'navSnap', scrapbook: 'navScrapbook', archive: 'navArchive' };
         Object.keys(views).forEach(k => {
           const v = $(views[k]);
-          v.classList.toggle('hidden', k !== tab);
-          v.classList.toggle('flex', k === tab);
+          v.classList.remove('tab-slide-right', 'tab-slide-left');
+          if (k === tab) {
+            v.classList.remove('hidden');
+            v.classList.add('flex');
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                v.classList.add(dirClass);
+              });
+            });
+          } else {
+            v.classList.add('hidden');
+            v.classList.remove('flex');
+          }
           $(navs[k]).className = k === tab
             ? 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 transition-all bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111]'
             : 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 transition-all opacity-60';
         });
+        if (tab === 'snap') { resizeRollerCanvases(); render3DRoller(); }
         if (tab === 'scrapbook') renderScrapbook();
         if (tab === 'archive') renderArchive();
       }
 
       /* CAMERA, POPOVERS & 3D ROLLER */
+      function applyActiveFilter(id) {
+        activeFilter = id;
+        const f = FILTERS.find(x => x.id === activeFilter) || FILTERS[0];
+        $('cameraVideo').className = `w-full h-full object-cover origin-center transition-transform duration-150 ${f.css}`;
+        $('demoViewfinder').className = `${isDemoMode ? '' : 'hidden'} w-full h-full object-cover ${f.css}`;
+        updateVfBadge();
+        buildCameraPopovers();
+        showToast(`Filter: ${f.label}`);
+      }
+      function cycleFilter(dir = 1) {
+        const idx = FILTERS.findIndex(f => f.id === activeFilter);
+        const next = FILTERS[(idx + dir + FILTERS.length) % FILTERS.length];
+        applyActiveFilter(next.id);
+      }
+      function cycleShape() {
+        const idx = SHAPES.findIndex(s => s.id === activeShape);
+        const next = SHAPES[(idx + 1) % SHAPES.length];
+        activeShape = next.id;
+        renderVfShapeOverlay();
+        updateVfBadge();
+        buildCameraPopovers();
+        showToast(`Frame: ${next.label}`);
+      }
+      function updateVfBadge() {
+        const f = FILTERS.find(x => x.id === activeFilter) || FILTERS[0];
+        const s = SHAPES.find(x => x.id === activeShape) || SHAPES[0];
+        const el = $('vfBadgeText');
+        if (el) el.textContent = `${f.label.toUpperCase()} • ${s.label.toUpperCase()}`;
+      }
+
+      function renderVfShapeOverlay() {
+        const overlay = $('vfShapeOverlay');
+        if (!overlay) return;
+        const map = {
+          none: '',
+          stamp: '<div class="w-full h-full border-[3px] border-dashed border-white/80 rounded-md shadow-inner"></div>',
+          polaroid: '<div class="w-full h-full border-[10px] border-b-[38px] border-white/85 rounded-sm shadow-inner"></div>',
+          circle: '<div class="w-64 h-64 rounded-full border-[3px] border-white/85 shadow-[0_0_0_9999px_rgba(0,0,0,0.28)]"></div>',
+          rounded: '<div class="w-full h-full border-[3px] border-white/85 rounded-[28px]"></div>',
+          film: '<div class="w-full h-full border-x-[14px] border-y-[4px] border-black/65 border-dashed"></div>',
+          torn: '<div class="w-full h-full border-[3px] border-dotted border-white/85 rounded-lg"></div>'
+        };
+        overlay.innerHTML = map[activeShape] || '';
+      }
+
+      async function initCamera() {
+        if (activeStream) {
+          activeStream.getTracks().forEach(t => t.stop());
+          activeStream = null;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          enableDemoViewfinder();
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode, width: { ideal: 1280 }, height: { ideal: 1706 } },
+            audio: false
+          });
+          activeStream = stream;
+          isDemoMode = false;
+          if (demoAnim) cancelAnimationFrame(demoAnim);
+          const video = $('cameraVideo');
+          video.srcObject = stream;
+          video.classList.remove('hidden');
+          $('demoViewfinder').classList.add('hidden');
+          $('camStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+          $('camStatusText').textContent = facingMode === 'user' ? 'FRONT CAM' : 'REAR CAM';
+          applyZoom();
+        } catch (err) {
+          enableDemoViewfinder();
+        }
+      }
+
       function buildCameraPopovers() {
         $('popFilter').innerHTML = FILTERS.map(f => `
           <button data-f="${f.id}" class="flex flex-col items-center gap-0.5 px-1.5 py-0.5 active:scale-90 transition">
@@ -955,12 +1119,7 @@
           </button>
         `).join('');
         $('popFilter').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-          activeFilter = b.dataset.f;
-          const f = FILTERS.find(x => x.id === activeFilter);
-          $('cameraVideo').className = `w-full h-full object-cover origin-center transition-transform duration-150 ${f.css}`;
-          $('demoViewfinder').className = `${isDemoMode ? '' : 'hidden'} w-full h-full object-cover ${f.css}`;
-          buildCameraPopovers();
-          showToast(`Filter: ${f.label}`);
+          applyActiveFilter(b.dataset.f);
         }));
 
         $('popShape').innerHTML = SHAPES.map(s => `
@@ -969,40 +1128,105 @@
         $('popShape').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
           activeShape = b.dataset.s;
           renderVfShapeOverlay();
+          updateVfBadge();
           buildCameraPopovers();
           showToast(`Frame: ${activeShape}`);
         }));
       }
-
-      function renderVfShapeOverlay() {
-        const el = $('vfShapeOverlay');
-        if (activeShape === 'circle') el.innerHTML = `<div class="w-[82%] aspect-square rounded-full border-[4px] border-white/90"></div>`;
-        else if (activeShape === 'stamp') el.innerHTML = `<div class="w-[86%] h-[86%] border-[4px] border-dashed border-white/90 rounded-sm"></div>`;
-        else if (activeShape === 'polaroid') el.innerHTML = `<div class="w-[86%] h-[88%] border-t-[10px] border-x-[10px] border-b-[30px] border-white/90 rounded-sm"></div>`;
-        else if (activeShape === 'film') el.innerHTML = `<div class="w-[84%] h-[90%] border-x-[14px] border-y-[8px] border-white/80"></div>`;
-        else if (activeShape === 'rounded') el.innerHTML = `<div class="w-[88%] h-[88%] border-[3px] border-white/85 rounded-2xl"></div>`;
-        else el.innerHTML = `<div class="w-[88%] h-[88%] border-[3px] border-dotted border-white/85"></div>`;
+      /* 3D Cylindrical Vertical Mouse-Wheel Zoom Roller */
+      function resizeRollerCanvases() {
+        const c1 = $('rollerCanvas');
+        if (!c1) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r1 = c1.getBoundingClientRect();
+        if (r1.width > 0 && r1.height > 0) {
+          c1.width = Math.round(r1.width * dpr);
+          c1.height = Math.round(r1.height * dpr);
+        }
       }
-
-      async function initCamera() {
-        if (activeStream) activeStream.getTracks().forEach(t => t.stop());
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { enableDemoViewfinder(); return; }
-        try {
-          activeStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: facingMode }, width: { ideal: 1080 }, height: { ideal: 1440 } },
-            audio: false
-          });
-          isDemoMode = false;
-          if (demoAnim) cancelAnimationFrame(demoAnim);
-          const v = $('cameraVideo');
-          v.srcObject = activeStream;
-          v.classList.remove('hidden');
-          $('demoViewfinder').classList.add('hidden');
-          $('camStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
-          $('camStatusText').textContent = facingMode === 'environment' ? 'REAR CAM' : 'FRONT CAM';
-          applyZoom();
-        } catch {
-          enableDemoViewfinder();
+      function initRoller() {
+        const dial = $('rollerDial');
+        let lastY = 0, lastT = 0;
+        const down = e => {
+          e.stopPropagation();
+          wheelDragging = true; wheelTargetZoom = null; wheelVelocity = 0;
+          lastY = e.touches ? e.touches[0].clientY : e.clientY; lastT = performance.now();
+          ensureWheelLoop();
+        };
+        const move = e => {
+          if (!wheelDragging) return;
+          const y = e.touches ? e.touches[0].clientY : e.clientY;
+          const now = performance.now();
+          const dy = lastY - y, dt = Math.max(1, now - lastT);
+          lastY = y; lastT = now;
+          wheelVelocity = (dy / dt) * 0.14;
+          setZoomValue(currentZoom + dy * 0.014, true, true);
+          if (e.cancelable) e.preventDefault();
+        };
+        const up = () => { if (!wheelDragging) return; wheelDragging = false; ensureWheelLoop(); };
+        const wheel = e => {
+          e.preventDefault(); wheelTargetZoom = null;
+          wheelVelocity += -Math.sign(e.deltaY || e.deltaX) * 0.05;
+          ensureWheelLoop();
+        };
+        dial.addEventListener('mousedown', down);
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', up);
+        dial.addEventListener('touchstart', down, { passive: true });
+        window.addEventListener('touchmove', move, { passive: false });
+        window.addEventListener('touchend', up);
+        dial.addEventListener('wheel', wheel, { passive: false });
+        resizeRollerCanvases();
+        render3DRoller();
+      }
+      function ensureWheelLoop() {
+        if (wheelRaf) return;
+        const step = () => {
+          let more = false;
+          if (wheelTargetZoom !== null) {
+            const diff = wheelTargetZoom - currentZoom;
+            if (Math.abs(diff) > 0.01) { setZoomValue(currentZoom + diff * 0.2, true, true); more = true; }
+            else { setZoomValue(wheelTargetZoom, false, true); wheelTargetZoom = null; }
+          } else if (!wheelDragging && Math.abs(wheelVelocity) > 0.002) {
+            const next = currentZoom + wheelVelocity;
+            if (next <= MIN_ZOOM || next >= MAX_ZOOM) { setZoomValue(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next)), true, true); wheelVelocity = 0; }
+            else { setZoomValue(next, true, true); wheelVelocity *= 0.89; more = true; }
+          } else if (wheelDragging) more = true;
+          render3DRoller();
+          wheelRaf = more ? requestAnimationFrame(step) : null;
+        };
+        wheelRaf = requestAnimationFrame(step);
+      }
+      function setZoomValue(val, haptic = false, fromLoop = false) {
+        if (!fromLoop) { wheelTargetZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +val.toFixed(2))); ensureWheelLoop(); return; }
+        currentZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +val.toFixed(2)));
+        wheelAngle = (currentZoom - MIN_ZOOM) * Math.PI * 1.65;
+        const n = Math.round(currentZoom * 10);
+        if (haptic && n !== lastNotch) { lastNotch = n; if (navigator.vibrate) navigator.vibrate(5); }
+        applyZoom();
+      }
+      function applyZoom() {
+        $('zoomReadout').textContent = `${currentZoom.toFixed(1)}×`;
+        const m = facingMode === 'user' && !isDemoMode ? -1 : 1;
+        $('cameraVideo').style.transform = `scale(${currentZoom}) scaleX(${m})`;
+      }
+      function render3DRoller() {
+        const c1 = $('rollerCanvas');
+        if (!c1 || !c1.width || !c1.height) return;
+        const w = c1.width, h = c1.height, ctx = c1.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#09090D'); g.addColorStop(0.5, '#3E3E48'); g.addColorStop(1, '#09090D');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        const ribs = 26, r = h * 0.48, cy = h / 2;
+        for (let i = 0; i < ribs; i++) {
+          const th = ((i / ribs) * Math.PI * 2 + wheelAngle) % (Math.PI * 2);
+          const cosT = Math.cos(th), sinT = Math.sin(th);
+          if (cosT <= 0.02) continue;
+          const y = cy + sinT * r, rh = Math.max(1.5, (h / 34) * cosT);
+          const lum = Math.round(32 + Math.pow(cosT, 1.4) * 145);
+          ctx.fillStyle = `rgb(${lum},${lum},${Math.min(255, lum + 10)})`;
+          ctx.fillRect(0, y - rh / 2, w, rh);
         }
       }
 
@@ -1036,114 +1260,6 @@
         draw();
       }
 
-      /* 3D Cylindrical Mouse-Wheel Zoom Roller */
-      function resizeRollerCanvases() {
-        const c1 = $('rollerCanvas'), c2 = $('rollerTicksCanvas');
-        if (!c1 || !c2) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const r1 = c1.getBoundingClientRect(), r2 = c2.getBoundingClientRect();
-        if (r1.width > 0) { c1.width = Math.round(r1.width * dpr); c1.height = Math.round(r1.height * dpr); }
-        if (r2.width > 0) { c2.width = Math.round(r2.width * dpr); c2.height = Math.round(r2.height * dpr); }
-      }
-      function initRoller() {
-        const dial = $('rollerDial');
-        let lastX = 0, lastT = 0;
-        const down = e => {
-          wheelDragging = true; wheelTargetZoom = null; wheelVelocity = 0;
-          lastX = e.touches ? e.touches[0].clientX : e.clientX; lastT = performance.now();
-          ensureWheelLoop();
-        };
-        const move = e => {
-          if (!wheelDragging) return;
-          const x = e.touches ? e.touches[0].clientX : e.clientX;
-          const now = performance.now();
-          const dx = lastX - x, dt = Math.max(1, now - lastT);
-          lastX = x; lastT = now;
-          wheelVelocity = (dx / dt) * 0.16;
-          setZoomValue(currentZoom + dx * 0.012, true, true);
-          if (e.cancelable) e.preventDefault();
-        };
-        const up = () => { if (!wheelDragging) return; wheelDragging = false; ensureWheelLoop(); };
-        const wheel = e => {
-          e.preventDefault(); wheelTargetZoom = null;
-          wheelVelocity += Math.sign(e.deltaY || e.deltaX) * 0.045;
-          ensureWheelLoop();
-        };
-        dial.addEventListener('mousedown', down);
-        window.addEventListener('mousemove', move);
-        window.addEventListener('mouseup', up);
-        dial.addEventListener('touchstart', down, { passive: true });
-        window.addEventListener('touchmove', move, { passive: false });
-        window.addEventListener('touchend', up);
-        dial.addEventListener('wheel', wheel, { passive: false });
-        $('zoomPresets').querySelectorAll('button').forEach(b => b.addEventListener('click', () => setZoomValue(parseFloat(b.dataset.z))));
-      }
-      function ensureWheelLoop() {
-        if (wheelRaf) return;
-        const step = () => {
-          let more = false;
-          if (wheelTargetZoom !== null) {
-            const diff = wheelTargetZoom - currentZoom;
-            if (Math.abs(diff) > 0.01) { setZoomValue(currentZoom + diff * 0.2, true, true); more = true; }
-            else { setZoomValue(wheelTargetZoom, false, true); wheelTargetZoom = null; }
-          } else if (!wheelDragging && Math.abs(wheelVelocity) > 0.002) {
-            const next = currentZoom + wheelVelocity;
-            if (next <= MIN_ZOOM || next >= MAX_ZOOM) { setZoomValue(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next)), true, true); wheelVelocity = 0; }
-            else { setZoomValue(next, true, true); wheelVelocity *= 0.89; more = true; }
-          } else if (wheelDragging) more = true;
-          render3DRoller();
-          wheelRaf = more ? requestAnimationFrame(step) : null;
-        };
-        wheelRaf = requestAnimationFrame(step);
-      }
-      function setZoomValue(val, haptic = false, fromLoop = false) {
-        if (!fromLoop) { wheelTargetZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +val.toFixed(2))); ensureWheelLoop(); return; }
-        currentZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +val.toFixed(2)));
-        wheelAngle = (currentZoom - MIN_ZOOM) * Math.PI * 1.65;
-        const n = Math.round(currentZoom * 10);
-        if (haptic && n !== lastNotch) { lastNotch = n; if (navigator.vibrate) navigator.vibrate(5); }
-        applyZoom();
-        $('zoomPresets').querySelectorAll('button').forEach(b => {
-          const on = Math.abs(currentZoom - parseFloat(b.dataset.z)) < 0.08;
-          b.className = `px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border ${on ? 'bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] border-transparent' : 'border-current/15 opacity-70'}`;
-        });
-      }
-      function applyZoom() {
-        $('zoomReadout').textContent = `${currentZoom.toFixed(1)}×`;
-        const m = facingMode === 'user' && !isDemoMode ? -1 : 1;
-        $('cameraVideo').style.transform = `scale(${currentZoom}) scaleX(${m})`;
-      }
-      function render3DRoller() {
-        const c1 = $('rollerCanvas'), c2 = $('rollerTicksCanvas');
-        if (!c1 || !c2 || !c1.width) return;
-        const w = c1.width, h = c1.height, ctx = c1.getContext('2d');
-        ctx.clearRect(0, 0, w, h);
-        const g = ctx.createLinearGradient(0, 0, w, 0);
-        g.addColorStop(0, '#0E0E11'); g.addColorStop(0.5, '#3E3E46'); g.addColorStop(1, '#0E0E11');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-        const ribs = 32, r = w * 0.48, cx = w / 2;
-        for (let i = 0; i < ribs; i++) {
-          const th = ((i / ribs) * Math.PI * 2 + wheelAngle) % (Math.PI * 2);
-          const cosT = Math.cos(th), sinT = Math.sin(th);
-          if (cosT <= 0.02) continue;
-          const x = cx + sinT * r, rw = Math.max(1.2, (w / 44) * cosT);
-          const lum = Math.round(30 + Math.pow(cosT, 1.4) * 112);
-          ctx.fillStyle = `rgb(${lum},${lum},${Math.min(255, lum + 6)})`;
-          ctx.fillRect(x - rw/2, 0, rw, h);
-        }
-        const tw = c2.width, th = c2.height, tctx = c2.getContext('2d');
-        tctx.clearRect(0, 0, tw, th);
-        const dark = document.documentElement.classList.contains('dark');
-        const curT = (currentZoom - MIN_ZOOM) * 10, step = tw / 14;
-        for (let t = 0; t <= 30; t++) {
-          const tx = tw/2 + (t - curT) * step;
-          if (tx < 0 || tx > tw) continue;
-          const maj = t % 5 === 0;
-          tctx.fillStyle = dark ? (maj ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.3)') : (maj ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.3)');
-          tctx.fillRect(tx - 1, 0, maj ? 2.2 : 1.2, maj ? th * 0.8 : th * 0.45);
-        }
-      }
-
       /* CAPTURE */
       function captureSnap() {
         closeAllPopovers();
@@ -1172,12 +1288,25 @@
       function addSnapToActivePage(dataUrl) {
         const page = ensureTodayPage(true);
         const maxZ = page.items.reduce((m, i) => Math.max(m, i.z || 1), 0);
+        const captionText = ($('camCaptionInput')?.value || '').trim();
+        if ($('camCaptionInput')) $('camCaptionInput').value = '';
+        const snapCount = page.items.filter(i => i.type === 'snap').length;
+        const slots = [
+          { x: 6, y: 10, rot: -4 },
+          { x: 46, y: 14, rot: 5 },
+          { x: 10, y: 46, rot: 3 },
+          { x: 44, y: 48, rot: -5 },
+          { x: 26, y: 28, rot: -1 },
+          { x: 24, y: 58, rot: 4 }
+        ];
+        const slot = slots[snapCount % slots.length];
         page.items.push({
           id: 'st-' + Date.now(), type: 'snap', image: dataUrl,
           shape: activeShape, frameColor: '#FFFFFF', filter: 'normal',
-          caption: '', showDate: true, date: formatDateLabel(new Date()),
-          x: Math.round(10 + Math.random()*36), y: Math.round(12 + Math.random()*36),
-          width: 146, rotation: Math.round(-7 + Math.random()*14), z: maxZ + 1
+          caption: captionText, showDate: true, date: formatDateLabel(new Date()),
+          x: slot.x + Math.round(-2 + Math.random() * 4),
+          y: slot.y + Math.round(-2 + Math.random() * 4),
+          width: 146, rotation: slot.rot, z: maxZ + 1
         });
         saveData();
         showToast(`Saved to ${page.title} ✓`);
@@ -1205,7 +1334,11 @@
           if (item.type === 'snap') {
             const col = FRAME_COLORS.find(c => c.hex === item.frameColor) || FRAME_COLORS[0];
             const f = FILTERS.find(x => x.id === item.filter) || FILTERS[0];
-            el.innerHTML = `<div class="snap-shadow"><div class="shape-${item.shape || 'stamp'}" style="background:${item.frameColor || '#FFF'};width:${item.width || 146}px;color:${col.text}"><img src="${item.image}" draggable="false" class="w-full aspect-[3/4] object-cover pointer-events-none ${f.css}" />${item.shape !== 'circle' ? `<div class="mt-1 px-0.5 flex justify-between text-[8px] font-mono uppercase opacity-85"><span class="truncate">${item.caption || ''}</span>${item.showDate ? `<span>${(item.date||'').split('•')[0]}</span>` : ''}</div>` : ''}</div></div><div class="selection-ring"></div>`;
+            const isBorderless = item.shape === 'none';
+            const borderlessOverlay = isBorderless && (item.caption || item.showDate)
+              ? `<div class="absolute inset-x-0 bottom-0 pt-6 pb-1.5 px-2 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none flex flex-col items-start text-white"><span class="text-[10px] font-sans font-semibold leading-tight truncate max-w-full drop-shadow">${item.caption || ''}</span>${item.showDate ? `<span class="text-[7px] font-mono uppercase opacity-80 leading-tight mt-0.5">${(item.date||'').split('•')[0]}</span>` : ''}</div>`
+              : '';
+            el.innerHTML = `<div class="snap-shadow"><div class="shape-${item.shape || 'stamp'} ${isBorderless ? 'relative' : ''}" style="background:${isBorderless ? 'transparent' : (item.frameColor || '#FFF')};width:${item.width || 146}px;color:${col.text}"><img src="${item.image}" draggable="false" class="w-full aspect-[3/4] object-cover pointer-events-none ${f.css}" />${borderlessOverlay}${!isBorderless && item.shape !== 'circle' ? `<div class="mt-1 px-0.5 flex justify-between text-[8px] font-mono uppercase opacity-85"><span class="truncate">${item.caption || ''}</span>${item.showDate ? `<span>${(item.date||'').split('•')[0]}</span>` : ''}</div>` : ''}</div></div><div class="selection-ring"></div>`;
           } else if (item.type === 'sticker') {
             el.innerHTML = `<div class="pointer-events-none sticker-diecut">${findStickerSvg(item.stickerId)}</div><div class="selection-ring"></div>`;
           } else if (item.type === 'text') {
@@ -1215,14 +1348,48 @@
           }
 
           let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, drag = false;
+          let pinching = false, startDist = 0, startAngle = 0, startWidth = 146, startScale = 1, startRot = 0;
+
+          const getTouchMetrics = touches => {
+            const dx = touches[1].clientX - touches[0].clientX;
+            const dy = touches[1].clientY - touches[0].clientY;
+            return { dist: Math.hypot(dx, dy), angle: Math.atan2(dy, dx) * (180 / Math.PI) };
+          };
+
           const down = e => {
             e.stopPropagation();
+            if (e.touches && e.touches.length === 2) {
+              pinching = true; drag = false; moved = true;
+              const m = getTouchMetrics(e.touches);
+              startDist = m.dist || 1;
+              startAngle = m.angle;
+              startWidth = item.width || 146;
+              startScale = item.scale || 1;
+              startRot = item.rotation || 0;
+              return;
+            }
             const r = $('scrapbookCanvas').getBoundingClientRect();
             const p = e.touches ? e.touches[0] : e;
             sx = p.clientX; sy = p.clientY; ox = (item.x/100)*r.width; oy = (item.y/100)*r.height;
             moved = false; drag = true;
           };
           const move = e => {
+            if (pinching && e.touches && e.touches.length === 2) {
+              const m = getTouchMetrics(e.touches);
+              const ratio = m.dist / startDist;
+              const dAngle = m.angle - startAngle;
+              item.rotation = Math.round(startRot + dAngle);
+              if (item.type === 'snap') {
+                item.width = Math.round(Math.max(80, Math.min(280, startWidth * ratio)));
+                const inner = el.querySelector(`[class*="shape-"]`);
+                if (inner) inner.style.width = `${item.width}px`;
+              } else {
+                item.scale = Math.max(0.45, Math.min(3.0, +(startScale * ratio).toFixed(2)));
+              }
+              el.style.transform = `rotate(${item.rotation}deg) scale(${item.type === 'snap' ? 1 : item.scale})`;
+              if (e.cancelable) e.preventDefault();
+              return;
+            }
             if (!drag) return;
             const r = $('scrapbookCanvas').getBoundingClientRect();
             const p = e.touches ? e.touches[0] : e;
@@ -1233,7 +1400,10 @@
             el.style.left = `${item.x}%`; el.style.top = `${item.y}%`;
             if (e.cancelable) e.preventDefault();
           };
-          const up = () => {
+          const up = e => {
+            if (pinching && (!e.touches || e.touches.length < 2)) {
+              pinching = false; saveData(); return;
+            }
             if (!drag) return; drag = false;
             if (moved) saveData(); else selectItem(item.id);
           };
@@ -1312,17 +1482,31 @@
           const snaps = p.items.filter(i => i.type === 'snap');
           const preview = snaps[0]?.image;
           return `
-            <div data-pid="${p.id}" class="rounded-2xl glass overflow-hidden shadow-sm cursor-pointer active:scale-95 transition ${p.id===appData.activePageId?'ring-2 ring-current':''}">
+            <div data-pid="${p.id}" class="rounded-2xl glass overflow-hidden cursor-pointer active:scale-[0.98] transition ${p.id===appData.activePageId?'ring-2 ring-white/70':''}">
               <div class="aspect-[3/4] dot-paper relative flex items-center justify-center p-2">
-                ${preview ? `<img src="${preview}" class="w-4/5 h-4/5 object-cover rounded shadow-md rotate-[-3deg]" />` : `<span class="font-mono text-[10px] opacity-40 uppercase">Empty</span>`}
-                <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-black/60 text-white text-[9px] font-mono">${snaps.length}</span>
+                ${preview ? `<img src="${preview}" class="w-4/5 h-4/5 object-cover rounded-lg shadow-md rotate-[-3deg]" />` : `<span class="font-mono text-[10px] opacity-40 uppercase">Empty</span>`}
+                <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-white text-[9px] font-mono">${snaps.length}</span>
+                <div class="absolute top-2 right-2 flex items-center gap-1.5">
+                  <button data-edit="${p.id}" aria-label="Edit page" title="Edit page" class="w-7 h-7 rounded-full glass flex items-center justify-center text-current hover:scale-105 active:scale-90 transition">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 20h9"></path>
+                      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                    </svg>
+                  </button>
+                  <button data-del="${p.id}" aria-label="Delete page" title="Delete page" class="w-7 h-7 rounded-full glass flex items-center justify-center text-red-400 hover:scale-105 active:scale-90 transition">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                      <path d="M10 11v6M14 11v6"></path>
+                    </svg>
+                  </button>
+                </div>
               </div>
               <div class="p-2.5 flex items-center justify-between gap-1">
                 <div class="min-w-0">
                   <p class="text-xs font-bold truncate">${p.title}</p>
-                  <p class="text-[9px] font-mono opacity-50 uppercase truncate">${p.subtitle || 'SCRAPBOOK'}</p>
+                  <p class="text-[9px] font-mono opacity-55 uppercase truncate">${p.dateKey || ''} • ${p.subtitle || 'SCRAPBOOK'}</p>
                 </div>
-                ${appData.pages.length > 1 ? `<button data-del="${p.id}" class="w-6 h-6 rounded-full text-red-500 text-xs shrink-0">✕</button>` : ''}
               </div>
             </div>
           `;
@@ -1330,8 +1514,23 @@
         $('archiveGrid').querySelectorAll('[data-pid]').forEach(card => card.onclick = () => {
           appData.activePageId = card.dataset.pid; saveData(); switchTab('scrapbook');
         });
+        $('archiveGrid').querySelectorAll('[data-edit]').forEach(btn => btn.onclick = e => {
+          e.stopPropagation();
+          const p = appData.pages.find(x => x.id === btn.dataset.edit);
+          if (!p) return;
+          editingPageId = p.id;
+          $('editPageTitleInput').value = p.title || '';
+          $('editPageDateInput').value = p.dateKey || getLocalDateKey(new Date());
+          $('editPageSubtitleInput').value = p.subtitle || '';
+          $('editPageModal').classList.add('is-open');
+        });
         $('archiveGrid').querySelectorAll('[data-del]').forEach(btn => btn.onclick = e => {
           e.stopPropagation();
+          if (appData.pages.length <= 1) {
+            appData.pages[0].items = [];
+            saveData(); renderArchive(); showToast('Page cleared');
+            return;
+          }
           appData.pages = appData.pages.filter(p => p.id !== btn.dataset.del);
           if (appData.activePageId === btn.dataset.del) appData.activePageId = appData.pages[0].id;
           saveData(); renderArchive(); showToast('Page deleted');
@@ -1356,12 +1555,35 @@
           if (item.type === 'snap') {
             const img = await loadImg(item.image);
             const sw = (item.width||146)*2.1, sh = item.shape === 'circle' ? sw : sw*1.32;
-            ctx.fillStyle = item.frameColor || '#FFF';
-            if (item.shape === 'circle') {
+            if (item.shape === 'none') {
+              ctx.filter = (FILTERS.find(f=>f.id===item.filter)||FILTERS[0]).canvas;
+              ctx.drawImage(img,-sw/2,-sh/2,sw,sh);
+              ctx.filter = 'none';
+              if (item.caption || item.showDate) {
+                const grad = ctx.createLinearGradient(0, sh/2 - 90, 0, sh/2);
+                grad.addColorStop(0, 'rgba(0,0,0,0)');
+                grad.addColorStop(1, 'rgba(0,0,0,0.75)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(-sw/2, sh/2 - 90, sw, 90);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.textAlign = 'left';
+                if (item.caption) {
+                  ctx.font = 'bold 20px "Inter", sans-serif';
+                  ctx.fillText(item.caption, -sw/2 + 16, sh/2 - (item.showDate ? 34 : 18));
+                }
+                if (item.showDate) {
+                  ctx.font = '14px "Space Mono", monospace';
+                  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                  ctx.fillText((item.date||'').split('•')[0].trim(), -sw/2 + 16, sh/2 - 14);
+                }
+              }
+            } else if (item.shape === 'circle') {
+              ctx.fillStyle = item.frameColor || '#FFF';
               ctx.beginPath(); ctx.arc(0,0,sw/2,0,Math.PI*2); ctx.fill();
               ctx.beginPath(); ctx.arc(0,0,sw/2-14,0,Math.PI*2); ctx.clip();
               ctx.drawImage(img,-sw/2+14,-sw/2+14,sw-28,sw-28);
             } else {
+              ctx.fillStyle = item.frameColor || '#FFF';
               ctx.fillRect(-sw/2,-sh/2,sw,sh);
               ctx.filter = (FILTERS.find(f=>f.id===item.filter)||FILTERS[0]).canvas;
               ctx.drawImage(img,-sw/2+16,-sh/2+16,sw-32,sh-64);
@@ -1410,10 +1632,33 @@
 
         $('dotFilter').onclick = e => { e.stopPropagation(); togglePopover('popFilter', 'dotFilter'); };
         $('dotShape').onclick = e => { e.stopPropagation(); togglePopover('popShape', 'dotShape'); };
-        $('dotZoom').onclick = e => { e.stopPropagation(); togglePopover('popZoom', 'dotZoom'); };
         $('vfTapArea').addEventListener('click', e => {
-          if (!e.target.closest('.vf-popover')) closeAllPopovers();
+          if (!e.target.closest('.vf-popover') && !e.target.closest('#camCaptionInput')) closeAllPopovers();
         });
+
+        /* Viewfinder gestures: swipe left/right = change filter, tap = cycle border shape */
+        let vfStartX = 0, vfStartY = 0;
+        const vfCard = $('vfCard');
+        vfCard.addEventListener('touchstart', e => {
+          if (e.target.closest('#rollerDial')) return;
+          vfStartX = e.touches[0].clientX;
+          vfStartY = e.touches[0].clientY;
+        }, { passive: true });
+        vfCard.addEventListener('touchend', e => {
+          if (e.target.closest('#rollerDial')) return;
+          const dx = e.changedTouches[0].clientX - vfStartX;
+          const dy = e.changedTouches[0].clientY - vfStartY;
+          if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+            cycleFilter(dx < 0 ? 1 : -1);
+          } else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+            cycleShape();
+          }
+        }, { passive: true });
+        vfCard.addEventListener('click', e => {
+          if (e.target.closest('#rollerDial') || e.pointerType === 'touch') return;
+          cycleShape();
+        });
+
         $('btnShutter').onclick = captureSnap;
         $('nativeCamInput').onchange = e => {
           const file = e.target.files[0]; if (!file) return;
@@ -1439,10 +1684,45 @@
         $('fabText').onclick = () => { $('fabMenu').classList.remove('is-open'); $('fabPlusIcon').style.transform = 'rotate(0deg)'; openTextModal(); };
         $('fabShuffle').onclick = () => {
           const p = getActivePage();
-          p.items.forEach((it, i) => { it.x = Math.round(8 + ((i*29)%56)); it.y = Math.round(12 + ((i*23)%56)); it.rotation = Math.round(-10 + Math.random()*20); });
-          saveData(); renderScrapbook(); showToast('Shuffled');
+          const snaps = p.items.filter(i => i.type === 'snap');
+          const extras = p.items.filter(i => i.type !== 'snap');
+          const curated = [
+            { x: 6, y: 11, rot: -4 },
+            { x: 46, y: 13, rot: 4 },
+            { x: 8, y: 46, rot: 3 },
+            { x: 45, y: 49, rot: -4 },
+            { x: 26, y: 28, rot: 0 },
+            { x: 25, y: 60, rot: 2 }
+          ];
+          snaps.forEach((it, i) => {
+            const slot = curated[i % curated.length];
+            it.x = slot.x;
+            it.y = slot.y;
+            it.rotation = slot.rot;
+            it.z = i + 1;
+          });
+          extras.forEach((it, i) => {
+            it.x = 14 + ((i * 31) % 62);
+            it.y = 18 + ((i * 27) % 58);
+            it.rotation = Math.round(-8 + Math.random() * 16);
+            it.z = snaps.length + i + 1;
+          });
+          saveData(); renderScrapbook(); showToast('Arranged nicely');
         };
         $('fabExport').onclick = () => { $('fabMenu').classList.remove('is-open'); $('fabPlusIcon').style.transform = 'rotate(0deg)'; exportScrapbookPNG(); };
+        $('fabDeletePage').onclick = () => {
+          $('fabMenu').classList.remove('is-open'); $('fabPlusIcon').style.transform = 'rotate(0deg)';
+          if (appData.pages.length <= 1) {
+            const p = getActivePage();
+            p.items = [];
+            saveData(); renderScrapbook(); showToast('Page cleared');
+            return;
+          }
+          const delId = appData.activePageId;
+          appData.pages = appData.pages.filter(p => p.id !== delId);
+          appData.activePageId = appData.pages[0].id;
+          selectedItemId = null; closeAllDrawers(); saveData(); renderScrapbook(); showToast('Page deleted');
+        };
 
         $('scrapbookCanvas').onclick = e => {
           if (e.target.id === 'scrapbookCanvas' || e.target.id === 'canvasItemsLayer') {
@@ -1516,6 +1796,20 @@
           const id = 'page-' + Date.now();
           appData.pages.unshift({ id, dateKey: getLocalDateKey(new Date()), title, subtitle: 'NEW PAGE', createdAt: Date.now(), items: [] });
           appData.activePageId = id; saveData(); $('pageModal').classList.remove('is-open'); renderArchive(); showToast(`Created "${title}"`);
+        };
+        const closeEditPage = () => { editingPageId = null; $('editPageModal').classList.remove('is-open'); };
+        $('btnCloseEditPage').onclick = closeEditPage;
+        $('btnCancelEditPage').onclick = closeEditPage;
+        $('btnSaveEditPage').onclick = () => {
+          const p = appData.pages.find(x => x.id === editingPageId);
+          if (!p) return closeEditPage();
+          p.title = $('editPageTitleInput').value.trim() || formatPageDateTitle(new Date());
+          p.dateKey = $('editPageDateInput').value || p.dateKey;
+          p.subtitle = $('editPageSubtitleInput').value.trim() || 'SCRAPBOOK';
+          saveData();
+          renderArchive();
+          closeEditPage();
+          showToast('Page updated');
         };
       });
     })();
