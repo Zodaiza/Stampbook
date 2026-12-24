@@ -548,6 +548,14 @@
                 <line x1="15" y1="9" x2="15.01" y2="9"></line>
               </svg>
             </button>
+            <label title="Import from Gallery" class="dot-btn glass shadow-lg cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <input id="galleryImportInput" type="file" accept="image/*" multiple class="hidden" />
+            </label>
           </div>
           <button id="fabMain" aria-label="Tools" class="w-12 h-12 rounded-full bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] shadow-xl flex items-center justify-center text-2xl font-light active:scale-90 transition">
             <span id="fabPlusIcon" class="transition-transform duration-200">+</span>
@@ -607,6 +615,7 @@
     <div class="flex items-center justify-between mb-3 shrink-0">
       <span class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75">Customize Snap</span>
       <div class="flex items-center gap-1.5">
+        <button id="btnSnapSave" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-mono font-bold">Save</button>
         <button id="btnSnapFront" class="px-2.5 py-1 rounded-full border border-current/15 text-[10px] font-mono">Front</button>
         <button id="btnSnapBack" class="px-2.5 py-1 rounded-full border border-current/15 text-[10px] font-mono">Back</button>
         <button id="btnSnapDelete" class="px-2.5 py-1 rounded-full bg-red-500/15 text-red-500 text-[10px] font-mono font-bold">Delete</button>
@@ -1607,6 +1616,100 @@
         showToast('Exported PNG ✓');
       }
 
+      /* EXPORT INDIVIDUAL SNAP */
+      async function exportSingleSnapPNG(item) {
+        if (!item || item.type !== 'snap') return;
+        const img = await loadImg(item.image);
+        const pad = item.shape === 'none' ? 0 : 28;
+        const bottomPad = item.shape === 'polaroid' ? 92 : (item.shape === 'none' ? 0 : 48);
+        const iw = img.naturalWidth || 720;
+        const ih = img.naturalHeight || 960;
+        const c = document.createElement('canvas');
+        const size = Math.max(iw, ih);
+        if (item.shape === 'circle') {
+          c.width = size + pad * 2;
+          c.height = size + pad * 2;
+        } else {
+          c.width = iw + pad * 2;
+          c.height = ih + pad + bottomPad;
+        }
+        const ctx = c.getContext('2d');
+        const filterCss = (FILTERS.find(f => f.id === item.filter) || FILTERS[0]).canvas;
+
+        if (item.shape === 'none') {
+          ctx.filter = filterCss;
+          ctx.drawImage(img, 0, 0, iw, ih);
+          ctx.filter = 'none';
+          if (item.caption || item.showDate) {
+            const gh = Math.max(96, ih * 0.16);
+            const grad = ctx.createLinearGradient(0, ih - gh, 0, ih);
+            grad.addColorStop(0, 'rgba(0,0,0,0)');
+            grad.addColorStop(1, 'rgba(0,0,0,0.75)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, ih - gh, iw, gh);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.textAlign = 'left';
+            const fontSize = Math.max(20, Math.round(iw * 0.042));
+            if (item.caption) {
+              ctx.font = `bold ${fontSize}px "Inter", sans-serif`;
+              ctx.fillText(item.caption, Math.round(iw * 0.04), ih - (item.showDate ? fontSize * 1.45 : fontSize * 0.7));
+            }
+            if (item.showDate) {
+              ctx.font = `${Math.max(14, Math.round(iw * 0.028))}px "Space Mono", monospace`;
+              ctx.fillStyle = 'rgba(255,255,255,0.85)';
+              ctx.fillText((item.date || '').split('•')[0].trim(), Math.round(iw * 0.04), ih - Math.round(fontSize * 0.6));
+            }
+          }
+        } else if (item.shape === 'circle') {
+          ctx.fillStyle = item.frameColor || '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(c.width / 2, c.height / 2, c.width / 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(c.width / 2, c.height / 2, size / 2, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.filter = filterCss;
+          const sx = (iw - Math.min(iw, ih)) / 2;
+          const sy = (ih - Math.min(iw, ih)) / 2;
+          const sMin = Math.min(iw, ih);
+          ctx.drawImage(img, sx, sy, sMin, sMin, pad, pad, size, size);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = item.frameColor || '#FFFFFF';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.filter = filterCss;
+          ctx.drawImage(img, pad, pad, iw, ih);
+          ctx.filter = 'none';
+          const col = FRAME_COLORS.find(fc => fc.hex === item.frameColor) || FRAME_COLORS[0];
+          ctx.fillStyle = col.text;
+          const metaSize = Math.max(16, Math.round(iw * 0.032));
+          ctx.font = `bold ${metaSize}px "Space Mono", monospace`;
+          const textY = c.height - Math.round(bottomPad * 0.36);
+          if (item.caption) {
+            ctx.textAlign = 'left';
+            ctx.fillText(item.caption.toUpperCase(), pad + 4, textY);
+          }
+          if (item.showDate) {
+            ctx.textAlign = 'right';
+            ctx.fillText((item.date || '').split('•')[0].trim(), c.width - pad - 4, textY);
+          }
+        }
+
+        const dataUrl = c.toDataURL('image/png');
+        const fname = `stamp-${item.id}.png`;
+        const a = document.createElement('a');
+        a.download = fname;
+        a.href = dataUrl;
+        a.click();
+
+        $('exportPreviewImg').src = dataUrl;
+        $('btnDownloadExport').href = dataUrl;
+        $('btnDownloadExport').download = fname;
+        $('exportModal').classList.add('is-open');
+        showToast('Saved snap PNG ✓');
+      }
+
       /* INIT ALL LISTENERS ON DOMContentLoaded */
       document.addEventListener('DOMContentLoaded', () => {
         initTheme();
@@ -1681,6 +1784,22 @@
           $('fabPlusIcon').style.transform = open ? 'rotate(45deg)' : 'rotate(0deg)';
         };
         $('fabStickers').onclick = () => { $('fabMenu').classList.remove('is-open'); $('fabPlusIcon').style.transform = 'rotate(0deg)'; renderStickerDrawer(); openDrawer('stickerDrawer'); };
+        $('galleryImportInput').onchange = e => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          $('fabMenu').classList.remove('is-open');
+          $('fabPlusIcon').style.transform = 'rotate(0deg)';
+          files.forEach(file => {
+            const rd = new FileReader();
+            rd.onload = ev => {
+              addSnapToActivePage(ev.target.result);
+              renderScrapbook();
+            };
+            rd.readAsDataURL(file);
+          });
+          e.target.value = '';
+          showToast(`Imported ${files.length} photo${files.length > 1 ? 's' : ''}`);
+        };
         $('fabText').onclick = () => { $('fabMenu').classList.remove('is-open'); $('fabPlusIcon').style.transform = 'rotate(0deg)'; openTextModal(); };
         $('fabShuffle').onclick = () => {
           const p = getActivePage();
@@ -1743,10 +1862,10 @@
           saveData(); renderScrapbook();
         };
         $('snapSizeSlider').oninput = syncSnap;
-        $('snapTiltSlider').oninput = syncSnap;
-        $('snapCaptionInput').oninput = syncSnap;
-        $('snapShowDateToggle').onchange = syncSnap;
-
+        $('btnSnapSave').onclick = () => {
+          const it = getActivePage().items.find(i => i.id === selectedItemId);
+          if (it && it.type === 'snap') exportSingleSnapPNG(it);
+        };
         $('btnSnapFront').onclick = $('btnItemFront').onclick = () => {
           const p = getActivePage(), it = p.items.find(i => i.id === selectedItemId); if (!it) return;
           it.z = p.items.reduce((m, i) => Math.max(m, i.z||1), 1) + 1; saveData(); renderScrapbook();
