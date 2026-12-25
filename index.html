@@ -3,18 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <meta name="theme-color" content="#0D0D0F" id="metaThemeColor" />
+  <meta name="theme-color" content="#1B1E23" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Stampbook" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <title>STAMPBOOK — Instant Picture Diary</title>
+  <title>STAMPBOOK — Sci-Fi Logbook</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -25,13 +21,6 @@
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
             mono: ['Space Mono', 'monospace'],
-            serif: ['Instrument Serif', 'serif'],
-            hand: ['Caveat', 'cursive'],
-          },
-          colors: {
-            paper: '#F4F3EF',
-            oled: '#0D0D0F',
-            accent: '#D92D20',
           }
         }
       }
@@ -40,28 +29,32 @@
 
   <style>
     :root {
-      --bg-paper: #F4F3EF;
-      --dot-color: #C8C4BA;
-      --ink-color: #111111;
-      --surface-bg: rgba(255, 255, 255, 0.78);
-      --border-subtle: rgba(17, 17, 17, 0.12);
-      --glass-highlight: rgba(255, 255, 255, 0.65);
+      --bg: #E6E8EC;
+      --bg-card: #E6E8EC;
+      --shadow-light: rgba(255, 255, 255, 0.92);
+      --shadow-dark: rgba(163, 170, 182, 0.58);
+      --ink: #1D2128;
+      --ink-muted: #6E7684;
+      --border-hair: rgba(255, 255, 255, 0.6);
+      --pipe-color: #C5CBD4;
+      --pipe-highlight: #F8F9FB;
+      --screw-bg: linear-gradient(145deg, #F5F7FA, #C7CDD6);
+      --accent: #FF6B2B;
+      --accent-soft: rgba(255, 107, 43, 0.22);
+      --accent-glow: rgba(255, 107, 43, 0.45);
     }
+
     html.dark {
-      --bg-paper: #09090B;
-      --dot-color: #242429;
-      --ink-color: #F5F5F7;
-      --surface-bg: rgba(24, 24, 28, 0.58);
-      --border-subtle: rgba(255, 255, 255, 0.14);
-      --glass-highlight: rgba(255, 255, 255, 0.18);
-    }
-    html.dark {
-      --bg-paper: #050507;
-      --dot-color: rgba(255, 255, 255, 0.06);
-      --ink-color: #F5F5F7;
-      --surface-bg: rgba(28, 28, 36, 0.38);
-      --border-subtle: rgba(255, 255, 255, 0.22);
-      --glass-highlight: rgba(255, 255, 255, 0.32);
+      --bg: #1B1E23;
+      --bg-card: #1E2228;
+      --shadow-light: rgba(255, 255, 255, 0.055);
+      --shadow-dark: rgba(0, 0, 0, 0.68);
+      --ink: #EFF2F6;
+      --ink-muted: #7F8796;
+      --border-hair: rgba(255, 255, 255, 0.06);
+      --pipe-color: #2A2F37;
+      --pipe-highlight: #3D444F;
+      --screw-bg: linear-gradient(145deg, #2D323B, #15181C);
     }
 
     * { box-sizing: border-box; }
@@ -71,8 +64,8 @@
       margin: 0;
       padding: 0;
       overflow: hidden;
-      background-color: var(--bg-paper);
-      color: var(--ink-color);
+      background-color: var(--bg);
+      color: var(--ink);
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
@@ -80,80 +73,214 @@
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    .dot-paper {
-      background-color: var(--bg-paper);
-      background-image:
-        radial-gradient(circle at 18% 12%, rgba(110, 125, 255, 0.14), transparent 45%),
-        radial-gradient(circle at 82% 88%, rgba(255, 110, 160, 0.10), transparent 45%),
-        radial-gradient(var(--dot-color) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 24px 24px;
+    /* Neumorphic Surfaces */
+    .neu-raised {
+      background: var(--bg-card);
+      box-shadow: 7px 7px 16px var(--shadow-dark), -7px -7px 16px var(--shadow-light);
+      border: 1px solid var(--border-hair);
+    }
+    .neu-raised-sm {
+      background: var(--bg-card);
+      box-shadow: 4px 4px 10px var(--shadow-dark), -4px -4px 10px var(--shadow-light);
+      border: 1px solid var(--border-hair);
+    }
+    .neu-inset {
+      background: var(--bg);
+      box-shadow: inset 5px 5px 11px var(--shadow-dark), inset -5px -5px 11px var(--shadow-light);
+      border: 1px solid var(--border-hair);
+    }
+    .neu-inset-sm {
+      background: var(--bg);
+      box-shadow: inset 3px 3px 7px var(--shadow-dark), inset -3px -3px 7px var(--shadow-light);
+    }
+    .neu-btn {
+      background: var(--bg-card);
+      box-shadow: 5px 5px 12px var(--shadow-dark), -5px -5px 12px var(--shadow-light);
+      border: 1px solid var(--border-hair);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, color 0.18s ease;
+    }
+    .neu-btn:active, .neu-btn.is-pressed {
+      transform: scale(0.95);
+      box-shadow: inset 4px 4px 9px var(--shadow-dark), inset -4px -4px 9px var(--shadow-light);
+    }
+    .accent-bg {
+      background: var(--accent);
+      box-shadow: 0 4px 16px var(--accent-glow), inset 0 1px 1px rgba(255,255,255,0.45);
+      color: #FFFFFF;
+    }
+    .accent-text { color: var(--accent); }
+    .accent-ring {
+      box-shadow: 0 0 0 2px var(--accent), 0 0 12px var(--accent-glow);
     }
 
-    .glass {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, var(--surface-bg) 100%);
-      backdrop-filter: blur(40px) saturate(210%);
-      -webkit-backdrop-filter: blur(40px) saturate(210%);
-      border: 1px solid var(--border-subtle);
-      box-shadow:
-        inset 0 1px 0 var(--glass-highlight),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-        0 14px 38px rgba(0, 0, 0, 0.42);
+    /* Sci-Fi Hardware Details: Hex Screws & Conduits */
+    .sci-screw {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: var(--screw-bg);
+      box-shadow: inset 1px 1px 2px var(--shadow-dark), 1px 1px 2px var(--shadow-light);
+      position: relative;
+      pointer-events: none;
+      flex-shrink: 0;
     }
-    html.dark .glass {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(24, 24, 30, 0.42) 55%, rgba(12, 12, 16, 0.52) 100%);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.30),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-        0 18px 44px rgba(0, 0, 0, 0.65);
+    .sci-screw::after {
+      content: '';
+      position: absolute;
+      inset: 2.5px;
+      background: var(--ink-muted);
+      opacity: 0.45;
+      clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+    }
+    .sci-pipe-h {
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--pipe-highlight), var(--pipe-color));
+      box-shadow: 0 1px 2px var(--shadow-dark);
+    }
+    .sci-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent), 0 0 14px var(--accent-glow);
     }
 
-    /* Slide-in animations when switching tabs */
+    /* View Transitions */
     @keyframes slideInRight {
-      from { transform: translateX(36px); opacity: 0; }
+      from { transform: translateX(30px); opacity: 0; }
       to { transform: translateX(0); opacity: 1; }
     }
     @keyframes slideInLeft {
-      from { transform: translateX(-36px); opacity: 0; }
+      from { transform: translateX(-30px); opacity: 0; }
       to { transform: translateX(0); opacity: 1; }
     }
-    .tab-slide-right { animation: slideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .tab-slide-left { animation: slideInLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .tab-slide-right { animation: slideInRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .tab-slide-left { animation: slideInLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-    /* STRICT HIDING: Drawers & popovers MUST be display:none until .is-open */
-    .sheet-backdrop {
+    /* Filters */
+    .filter-normal { filter: none; }
+    .filter-bw { filter: grayscale(100%) contrast(1.22) brightness(1.02); }
+    .filter-vintage { filter: sepia(0.38) contrast(0.95) brightness(1.03) saturate(0.85); }
+    .filter-polaroid { filter: contrast(0.9) brightness(1.08) saturate(0.88); }
+    .filter-warm { filter: sepia(0.2) saturate(1.32) contrast(1.02); }
+    .filter-doze { filter: contrast(1.55) brightness(0.94) saturate(1.28); }
+    .filter-noir { filter: grayscale(100%) contrast(1.72) brightness(0.82); }
+    .filter-cyber { filter: contrast(1.25) saturate(1.55) hue-rotate(-14deg); }
+    .filter-grain { filter: sepia(0.14) contrast(1.12) brightness(0.98) saturate(0.92); }
+
+    /* Live Doze halftone/CRT overlay */
+    .doze-overlay {
       display: none;
-      position: fixed;
+      position: absolute;
       inset: 0;
-      z-index: 40;
-      background: rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
+      pointer-events: none;
+      z-index: 8;
+      background-image:
+        radial-gradient(rgba(0, 0, 0, 0.72) 1.35px, transparent 1.55px),
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 1px, transparent 1px, transparent 3px);
+      background-size: 4px 4px, 100% 3px;
+      box-shadow: inset 0 0 38px 16px rgba(0, 0, 0, 0.92);
+      mix-blend-mode: multiply;
     }
-    .sheet-backdrop.is-open { display: block; }
+    .doze-overlay.is-active { display: block; }
 
-    .drawer-sheet {
-      display: none;
-      flex-direction: column;
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 50;
-      max-height: 70dvh;
-      border-top-left-radius: 24px;
-      border-top-right-radius: 24px;
-      padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
-      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.28);
-      overflow-y: auto;
-    }
-    .drawer-sheet.is-open {
+    /* Vertical 3D Zoom Roller */
+    .roller-bezel-vertical {
+      width: 46px;
+      height: 186px;
+      padding: 6px 4px;
+      border-radius: 9999px;
       display: flex;
-      animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      touch-action: none;
+      cursor: ns-resize;
     }
-    @keyframes slideUp {
-      from { transform: translateY(28px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+    .roller-slot-vertical {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      border-radius: 9999px;
+      overflow: hidden;
+      background: #121418;
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.85), inset 0 -3px 8px rgba(0,0,0,0.85);
     }
+    #rollerCanvas { width: 100%; height: 100%; display: block; }
+    .roller-needle-h {
+      position: absolute;
+      right: 1px; top: 50%;
+      width: 9px;
+      height: 2.5px;
+      transform: translateY(-50%);
+      background: var(--accent);
+      border-radius: 9999px;
+      pointer-events: none;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    /* Right-side Vertical Filter Cog Wheel */
+    .filter-gear-bay {
+      position: relative;
+      width: 56px;
+      height: 196px;
+      flex-shrink: 0;
+      touch-action: none;
+      cursor: ns-resize;
+      overflow: visible;
+    }
+    .filter-gear-slot {
+      position: relative;
+      width: 46px;
+      height: 186px;
+      margin-left: auto;
+      padding: 6px 4px;
+      border-radius: 9999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .filter-gear-mask {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      border-radius: 9999px;
+      overflow: hidden;
+      background: #121418;
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.85), inset 0 -3px 8px rgba(0,0,0,0.85);
+    }
+    #filterGearCanvas { width: 100%; height: 100%; display: block; }
+    .roller-needle-left {
+      position: absolute;
+      left: 1px; top: 50%;
+      width: 9px;
+      height: 2.5px;
+      transform: translateY(-50%);
+      background: var(--accent);
+      border-radius: 9999px;
+      pointer-events: none;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+    #filterThumbsLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      overflow: visible;
+    }
+
+    /* Popovers & Modals (strictly display:none until .is-open) */
+    .vf-popover {
+      display: none;
+      position: absolute;
+      right: 54px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+    }
+    .vf-popover.is-open { display: flex; }
 
     .modal-overlay {
       display: none;
@@ -163,620 +290,387 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      background: rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(4px);
+      background: rgba(10, 12, 16, 0.58);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
     .modal-overlay.is-open { display: flex; }
 
-    /* Floating camera popovers strictly hidden until .is-open */
-    .vf-popover {
+    /* Logbook Day Inspector Overlay (Circle-to-Square Enlarge Transition) */
+    #dayViewer {
       display: none;
-      position: absolute;
-      left: 50%;
-      bottom: 84px;
-      transform: translateX(-50%);
-      z-index: 35;
-      width: max-content;
-      max-width: calc(100vw - 24px);
-    }
-    .vf-popover.is-open {
-      display: flex;
-      animation: popIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    @keyframes popIn {
-      from { transform: translateX(-50%) translateY(10px) scale(0.95); opacity: 0; }
-      to { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
-    }
-
-    /* Circular floating dot buttons */
-    .dot-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
-    }
-    .dot-btn:active { transform: scale(0.90); }
-    .dot-btn.active-dot {
-      background: #111111;
-      color: #F5F5F7;
-      border-color: transparent;
-    }
-    html.dark .dot-btn.active-dot {
-      background: #F5F5F7;
-      color: #111111;
-    }
-
-    /* Expandable circular FAB menu on Scrapbook */
-    .fab-menu {
-      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg);
       flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .fab-menu.is-open {
-      display: flex;
-      animation: fadeUp 0.18s ease-out;
-    }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Filters */
-    .filter-normal { filter: none; }
-    .filter-bw { filter: grayscale(100%) contrast(1.22) brightness(1.02); }
-    .filter-vintage { filter: sepia(0.38) contrast(0.95) brightness(1.03) saturate(0.85); }
-    .shape-none {
-      padding: 0;
-      border-radius: 10px;
       overflow: hidden;
-      background: transparent !important;
     }
-    .shape-none img {
-      border-radius: 10px;
-      display: block;
-    }
-    .shape-stamp {
-      padding: 9px;
-      -webkit-mask-image:
-        radial-gradient(circle at 50% 0%, transparent 3.8px, black 4.2px),
-        radial-gradient(circle at 50% 100%, transparent 3.8px, black 4.2px),
-        radial-gradient(circle at 0% 50%, transparent 3.8px, black 4.2px),
-        radial-gradient(circle at 100% 50%, transparent 3.8px, black 4.2px),
-        linear-gradient(black, black);
-      -webkit-mask-size: 13px 50%, 13px 50%, 50% 13px, 50% 13px, calc(100% - 9px) calc(100% - 9px);
-      -webkit-mask-position: top left, bottom left, top left, top right, center;
-      -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y, no-repeat;
-      mask-image:
-        radial-gradient(circle at 50% 0%, transparent 3.8px, black 4.2px),
-        radial-gradient(circle at 50% 100%, transparent 3.8px, black 4.2px),
-        radial-gradient(circle at 0% 50%, transparent 3.8px, black 4.2px),
-        radial-gradient(circle at 100% 50%, transparent 3.8px, black 4.2px),
-        linear-gradient(black, black);
-      mask-size: 13px 50%, 13px 50%, 50% 13px, 50% 13px, calc(100% - 9px) calc(100% - 9px);
-      mask-position: top left, bottom left, top left, top right, center;
-      mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y, no-repeat;
-    }
-    .shape-polaroid { padding: 8px 8px 26px 8px; border-radius: 3px; }
-    .shape-circle { padding: 8px; border-radius: 9999px; aspect-ratio: 1 / 1; overflow: hidden; }
-    .shape-circle img { border-radius: 9999px; aspect-ratio: 1 / 1 !important; }
-    .shape-rounded { padding: 6px; border-radius: 18px; }
-    .shape-rounded img { border-radius: 13px; }
-    .shape-film {
-      padding: 8px 18px;
-      border-radius: 4px;
-      background-image:
-        radial-gradient(circle at 9px 10px, rgba(0,0,0,0.45) 3px, transparent 3.3px),
-        radial-gradient(circle at calc(100% - 9px) 10px, rgba(0,0,0,0.45) 3px, transparent 3.3px);
-      background-size: 100% 20px;
-      background-repeat: repeat-y;
-    }
-    .shape-torn {
-      padding: 8px;
-      clip-path: polygon(
-        2% 1%, 10% 3%, 22% 0%, 34% 2%, 47% 0%, 59% 3%, 72% 1%, 85% 3%, 98% 0%,
-        99% 14%, 97% 28%, 100% 42%, 98% 58%, 100% 74%, 97% 88%, 99% 99%,
-        86% 97%, 72% 100%, 57% 98%, 42% 100%, 27% 97%, 12% 100%, 1% 98%,
-        3% 84%, 0% 68%, 2% 52%, 0% 35%, 3% 19%
-      );
-    }
+    #dayViewer.is-open { display: flex; }
 
-    /* Draggable Canvas Items */
-    .canvas-item {
-      position: absolute;
-      touch-action: none;
-      cursor: grab;
-      transform-origin: center center;
+    @keyframes circleToSquare {
+      0% { transform: scale(0.32); border-radius: 999px; opacity: 0.35; }
+      100% { transform: scale(1); border-radius: 26px; opacity: 1; }
     }
-    /* 3D Cylindrical Vertical Roller Bezel (outside, left of camera) */
-    .roller-bezel-vertical {
-      position: relative;
-      flex-shrink: 0;
-      z-index: 25;
-      width: 34px;
-      height: 168px;
-      padding: 6px 4px;
-      border-radius: 9999px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(20,20,26,0.58) 100%);
-      backdrop-filter: blur(24px) saturate(190%);
-      -webkit-backdrop-filter: blur(24px) saturate(190%);
-      border: 1px solid rgba(255,255,255,0.26);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 10px 26px rgba(0,0,0,0.48);
-      touch-action: none;
-      cursor: ns-resize;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    .roller-slot-vertical {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      border-radius: 9999px;
-      overflow: hidden;
-      background: rgba(12, 12, 16, 0.72);
-      box-shadow: inset 0 3px 8px rgba(0,0,0,0.75), inset 0 -3px 8px rgba(0,0,0,0.75);
-    }
-    #rollerCanvas { width: 100%; height: 100%; display: block; }
-    .roller-needle-h {
-      position: absolute;
-      left: 2px; right: 2px; top: 50%;
-      height: 2.5px;
-      transform: translateY(-50%);
-      background: linear-gradient(90deg, #FF5A4E 0%, #FFFFFF 50%, #FF5A4E 100%);
-      border-radius: 9999px;
-      pointer-events: none;
-      box-shadow: 0 0 8px rgba(255, 90, 78, 0.9);
-    }
-    .roller-zoom-badge {
-      font-size: 9px;
-      font-family: 'Space Mono', monospace;
-      font-weight: 700;
-      color: #fff;
-      line-height: 1;
-      letter-spacing: -0.02em;
-    }
-
-    .sticker-diecut {
-      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.18));
-    }
-    html.dark .sticker-diecut {
-      filter: drop-shadow(0 5px 10px rgba(0,0,0,0.55));
+    .enlarge-enter {
+      animation: circleToSquare 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes flashAnim {
-      0% { opacity: 0.9; }
+      0% { opacity: 0.92; }
       100% { opacity: 0; }
     }
     .flash-active { animation: flashAnim 0.28s ease-out forwards; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Semicircular Gear Container */
+    #gearStage {
+      position: relative;
+      width: 100%;
+      height: 224px;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+    }
+    #gearStage:active { cursor: grabbing; }
   </style>
 </head>
-<body class="flex flex-col dot-paper font-sans">
+<body class="flex flex-col font-sans">
 
-  <!-- MINIMAL TOP BAR -->
-  <header class="flex items-center justify-between px-4 pt-3 pb-2 shrink-0 z-30">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-full bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] flex items-center justify-center font-mono text-xs font-bold shadow-sm">
-        S
+  <!-- TOP HARDWARE HEADER -->
+  <header class="shrink-0 px-4 pt-3 pb-2 z-30">
+    <div class="neu-raised-sm rounded-2xl px-3.5 py-2.5 flex items-center justify-between relative">
+      <div class="flex items-center gap-2.5">
+        <span class="sci-screw"></span>
+        <div class="w-8 h-8 rounded-xl accent-bg flex items-center justify-center font-mono text-xs font-bold">
+          S
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-xs font-extrabold tracking-widest uppercase leading-none">STAMPBOOK</h1>
+            <span class="sci-led"></span>
+          </div>
+          <p id="headerStatus" class="text-[9px] font-mono uppercase tracking-widest mt-0.5" style="color: var(--ink-muted)">
+            UNIT 01 • BORDERLESS
+          </p>
+        </div>
       </div>
-      <div>
-        <h1 class="text-sm font-bold tracking-tight leading-none">STAMPBOOK</h1>
-        <p id="headerPagePill" class="text-[10px] font-mono opacity-60 uppercase tracking-widest mt-0.5 cursor-pointer hover:opacity-100">
-          <span id="headerPageName">TODAY</span> ▾
-        </p>
-      </div>
-    </div>
 
-    <div class="flex items-center gap-2">
-      <!-- Camera Flash Dot -->
-      <button id="btnFlash" aria-label="Toggle flash" class="w-9 h-9 rounded-full glass flex items-center justify-center shadow-sm active:scale-90 transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-        </svg>
-      </button>
-      <!-- Flip Camera Dot -->
-      <button id="btnFlip" aria-label="Flip camera" class="w-9 h-9 rounded-full glass flex items-center justify-center shadow-sm active:scale-90 transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-          <path d="M3 3v5h5"></path>
-          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
-          <path d="M16 16h5v5"></path>
-        </svg>
-      </button>
-      <!-- Light / Dark Toggle Dot -->
-      <button id="btnTheme" aria-label="Toggle theme" class="w-9 h-9 rounded-full glass flex items-center justify-center shadow-sm active:scale-90 transition">
-        <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
-        </svg>
-        <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
-      </button>
+      <div class="flex items-center gap-2">
+        <!-- Accent Color & Mode Button -->
+        <button id="btnPalette" aria-label="Theme & Accent" class="w-9 h-9 rounded-xl neu-btn flex items-center justify-center">
+          <span class="w-4 h-4 rounded-full" style="background: var(--accent); box-shadow: 0 0 8px var(--accent-glow);"></span>
+        </button>
+        <!-- Light/Dark Toggle -->
+        <button id="btnTheme" aria-label="Toggle Light/Dark Mode" class="w-9 h-9 rounded-xl neu-btn flex items-center justify-center">
+          <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <span class="sci-screw"></span>
+      </div>
     </div>
   </header>
 
-  <!-- MAIN VIEWS -->
+  <!-- MAIN 2-TAB CONTENT -->
   <main class="flex-1 relative min-h-0 overflow-hidden">
 
     <!-- ==================== TAB 1: SNAP ==================== -->
     <section id="viewSnap" class="absolute inset-0 flex flex-col justify-between px-4 pb-3 pt-1">
 
-      <!-- Clean Live Viewfinder -->
-      <div id="vfTapArea" class="flex-1 min-h-0 flex flex-col items-center justify-center relative gap-3">
-        <div class="w-full flex-1 min-h-0 flex items-center justify-center gap-3 max-w-[420px]">
-          <!-- Vertical 3D Zoom Roller Outside Left Side of Cam -->
-          <div id="rollerDial" class="roller-bezel-vertical" aria-label="Vertical zoom roller">
-            <span id="zoomReadout" class="roller-zoom-badge">1.0×</span>
-            <div class="roller-slot-vertical">
-              <canvas id="rollerCanvas"></canvas>
-              <div class="roller-needle-h"></div>
+      <!-- Camera Module Housing -->
+      <div class="flex-1 min-h-0 flex flex-col items-center justify-center gap-2 relative">
+        <div class="w-full flex-1 min-h-0 flex items-center justify-center gap-2 max-w-[430px] relative">
+
+          <!-- LEFT: Vertical 3D Zoom Cog Wheel + Conduit Pipe -->
+          <div class="flex items-center shrink-0">
+            <div id="rollerDial" class="roller-bezel-vertical neu-raised" aria-label="Vertical Zoom Roller">
+              <span id="zoomReadout" class="text-[9px] font-mono font-bold accent-text leading-none">1.0×</span>
+              <div class="roller-slot-vertical">
+                <canvas id="rollerCanvas"></canvas>
+                <div class="roller-needle-h"></div>
+              </div>
+              <span class="sci-screw"></span>
+            </div>
+            <!-- Short sci-fi pipe connecting roller to camera frame -->
+            <div class="w-2 sci-pipe-h hidden sm:block"></div>
+          </div>
+
+          <!-- CENTER: Sci-Fi Recessed Camera Chassis (Borderless Lens Only) -->
+          <div class="relative flex-1 min-w-0 max-w-[285px] aspect-[3/4] max-h-full neu-raised rounded-[30px] p-2.5 flex flex-col">
+            <!-- Top micro hardware screws -->
+            <div class="flex items-center justify-between px-1 mb-1.5 shrink-0">
+              <span class="sci-screw"></span>
+              <div class="flex items-center gap-1.5">
+                <span id="camStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                <span id="camStatusText" class="text-[8px] font-mono uppercase tracking-[0.16em]" style="color: var(--ink-muted)">READY</span>
+              </div>
+              <span class="sci-screw"></span>
+            </div>
+
+            <!-- Borderless Viewfinder Screen -->
+            <div id="vfCard" class="relative flex-1 w-full rounded-[20px] overflow-hidden bg-neutral-950 neu-inset-sm">
+              <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover origin-center transition-transform duration-150 filter-normal"></video>
+              <canvas id="demoViewfinder" class="hidden w-full h-full object-cover filter-normal"></canvas>
+              <div id="dozeOverlay" class="doze-overlay"></div>
+
+              <!-- Filter Badge top-right -->
+              <div class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-md border border-white/10 pointer-events-none z-10">
+                <span id="vfFilterBadge" class="text-[8px] font-mono uppercase tracking-wider text-white/90">NORMAL</span>
+              </div>
+
+              <!-- Live Timestamp bottom-left -->
+              <div class="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-md pointer-events-none z-10">
+                <span id="liveTimestamp" class="font-mono text-[8px] tracking-widest text-white/90">25 DEC • 20:25</span>
+              </div>
+
+              <div id="flashOverlay" class="absolute inset-0 bg-white opacity-0 pointer-events-none z-20"></div>
+            </div>
+
+            <!-- Bottom micro hardware screws + conduit -->
+            <div class="flex items-center justify-between px-1 mt-1.5 shrink-0">
+              <span class="sci-screw"></span>
+              <div class="flex-1 mx-3 sci-pipe-h opacity-70"></div>
+              <span class="sci-screw"></span>
             </div>
           </div>
 
-          <div id="vfCard" class="relative flex-1 min-w-0 max-w-[300px] aspect-[3/4] max-h-full rounded-[32px] overflow-hidden bg-neutral-900 shadow-2xl border border-white/20">
-            <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover origin-center transition-transform duration-150 filter-normal"></video>
-            <canvas id="demoViewfinder" class="hidden w-full h-full object-cover filter-normal"></canvas>
-
-            <!-- Status dot top-left -->
-            <div class="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md z-10 pointer-events-none border border-white/15">
-              <span id="camStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span id="camStatusText" class="text-[9px] font-mono uppercase tracking-wider text-white/90">READY</span>
+          <!-- RIGHT: Vertical 3D Filter Cog Wheel with Orbiting Effect Circles -->
+          <div class="flex items-center shrink-0">
+            <div class="w-2 sci-pipe-h hidden sm:block"></div>
+            <div id="filterGearBay" class="filter-gear-bay" aria-label="Filter Cog Wheel">
+              <div id="filterThumbsLayer"></div>
+              <div class="filter-gear-slot neu-raised">
+                <span id="filterReadout" class="text-[7px] font-mono font-bold accent-text leading-none uppercase truncate max-w-[38px]">NORM</span>
+                <div class="filter-gear-mask">
+                  <canvas id="filterGearCanvas"></canvas>
+                  <div class="roller-needle-left"></div>
+                </div>
+                <span class="sci-screw"></span>
+              </div>
             </div>
-
-            <!-- Gesture Hint top-right -->
-            <div class="absolute top-3 right-3 px-2 py-1 rounded-full bg-black/35 backdrop-blur-md z-10 pointer-events-none border border-white/10">
-              <span id="vfBadgeText" class="text-[9px] font-mono uppercase tracking-wider text-white/85">NORMAL • STAMP</span>
-            </div>
-
-            <!-- Pre-snap Frame Shape Overlay -->
-            <div id="vfShapeOverlay" class="absolute inset-0 pointer-events-none z-10 flex items-center justify-center p-4"></div>
-
-            <!-- Timestamp Pill -->
-            <div class="absolute bottom-3 left-0 right-0 flex justify-center pointer-events-none z-10">
-              <span id="liveTimestamp" class="font-mono text-[9px] tracking-[0.18em] text-white/90 bg-black/45 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-white/10">
-                19 DEC • 16:59
-              </span>
-            </div>
-
-            <div id="flashOverlay" class="absolute inset-0 bg-white opacity-0 pointer-events-none z-20"></div>
-          </div>
-
-          <!-- Vertical 3-Button Column Outside Right Side of Cam -->
-          <div class="flex flex-col items-center justify-center gap-3.5 shrink-0 w-[46px] relative z-30">
-            <!-- Filter Dot -->
-            <button id="dotFilter" aria-label="Filters" class="dot-btn glass shadow-sm">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-                <circle cx="12" cy="8" r="4"></circle>
-                <circle cx="8" cy="15" r="4"></circle>
-                <circle cx="16" cy="15" r="4"></circle>
-              </svg>
-            </button>
-
-            <!-- Frame Shape Dot -->
-            <button id="dotShape" aria-label="Frame Shape" class="dot-btn glass shadow-sm">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-dasharray="3 2.5" stroke-linejoin="round">
-                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-              </svg>
-            </button>
-
-            <!-- Native Camera / Fallback Upload Dot -->
-            <label aria-label="Native camera" class="dot-btn glass shadow-sm cursor-pointer">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                <circle cx="12" cy="13" r="4"></circle>
-              </svg>
-              <input id="nativeCamInput" type="file" accept="image/*" capture="environment" class="hidden" />
-            </label>
           </div>
         </div>
 
-        <!-- Quick Caption Input in Cam View -->
-        <input id="camCaptionInput" type="text" maxlength="32" placeholder="Add caption for this snap..."
-          class="w-full max-w-[300px] px-4 py-2.5 rounded-full glass text-xs placeholder:opacity-50 focus:outline-none text-center shrink-0" />
+        <!-- Caption Field (Raised right beneath the camera box) -->
+        <div class="w-full max-w-[290px] neu-inset-sm rounded-full px-3.5 py-2 flex items-center gap-2 shrink-0 -mt-0.5">
+          <span class="sci-led shrink-0"></span>
+          <input id="camCaptionInput" type="text" maxlength="36" placeholder="Log caption for this snap..."
+            class="flex-1 bg-transparent text-xs focus:outline-none placeholder:opacity-50" />
+        </div>
 
-        <!-- Floating Popover: Filters -->
-        <div id="popFilter" class="vf-popover glass rounded-full p-2 gap-1.5 items-center shadow-xl"></div>
+        <!-- Horizontal Tool Row (Moved below caption tab) -->
+        <div class="flex items-center justify-center gap-4 shrink-0 pt-0.5">
+          <!-- Flip Camera -->
+          <button id="btnFlip" aria-label="Flip Camera" class="w-10 h-10 rounded-xl neu-btn flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+              <path d="M16 16h5v5"></path>
+            </svg>
+          </button>
 
-        <!-- Floating Popover: Frame Shapes -->
-        <div id="popShape" class="vf-popover glass rounded-full p-2 gap-1.5 items-center shadow-xl overflow-x-auto no-scrollbar"></div>
+          <!-- Native Camera Fallback -->
+          <label aria-label="Native Camera" class="w-10 h-10 rounded-xl neu-btn flex items-center justify-center cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <input id="nativeCamInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          </label>
+
+          <!-- Import from Gallery -->
+          <label aria-label="Import from Gallery" class="w-10 h-10 rounded-xl neu-btn flex items-center justify-center cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <input id="galleryImportInput" type="file" accept="image/*" multiple class="hidden" />
+          </label>
+        </div>
       </div>
 
-      <!-- Centered Shutter Button -->
-      <div class="w-full mx-auto pt-1 pb-1 flex items-center justify-center shrink-0 relative z-30">
-        <button id="btnShutter" aria-label="Capture Snap" class="active:scale-95 transition">
-          <span class="w-[68px] h-[68px] rounded-full border-[3px] border-[#111111] dark:border-[#F5F5F7] p-1 flex items-center justify-center shadow-lg">
-            <span class="w-full h-full rounded-full bg-[#111111] dark:bg-[#F5F5F7] flex items-center justify-center">
-              <span class="w-2.5 h-2.5 rounded-full bg-accent"></span>
+      <!-- Tactile Neumorphic Shutter Console -->
+      <div class="shrink-0 flex items-center justify-center gap-6 pt-1 pb-1">
+        <div class="flex-1 max-w-[68px] sci-pipe-h opacity-60"></div>
+        <button id="btnShutter" aria-label="Capture Snap" class="w-[70px] h-[70px] rounded-full neu-btn p-1.5 flex items-center justify-center active:scale-95">
+          <span class="w-full h-full rounded-full neu-inset-sm flex items-center justify-center p-1.5">
+            <span class="w-full h-full rounded-full accent-bg flex items-center justify-center">
+              <span class="w-2.5 h-2.5 rounded-full bg-white/90"></span>
             </span>
           </span>
         </button>
+        <div class="flex-1 max-w-[68px] sci-pipe-h opacity-60"></div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: SCRAPBOOK ==================== -->
-    <section id="viewScrapbook" class="absolute inset-0 hidden flex-col px-3 pb-2 pt-1">
-      <div id="scrapbookCanvas" class="relative flex-1 w-full rounded-3xl border border-black/10 dark:border-white/10 dot-paper shadow-inner overflow-hidden">
-        <!-- Page watermark -->
-        <div class="absolute top-3 left-4 pointer-events-none opacity-45 flex items-center gap-2 z-0">
-          <span id="canvasPageTitle" class="font-mono text-[10px] tracking-[0.16em] uppercase font-bold">TODAY</span>
-          <span class="w-5 h-[1px] bg-current"></span>
-          <span id="canvasPageDate" class="font-mono text-[9px] tracking-widest uppercase opacity-75">DAILY INSTANTS</span>
-        </div>
-
-        <!-- Empty state -->
-        <div id="emptyCanvasState" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
-          <div class="w-12 h-14 border-2 border-dashed border-current opacity-25 rounded-lg mb-2.5 rotate-[-4deg]"></div>
-          <p class="font-mono text-xs uppercase tracking-widest opacity-60 font-bold">Blank Page</p>
-          <p class="text-xs opacity-45 mt-1 max-w-[200px]">Take a snap or tap + for stickers and text.</p>
-        </div>
-
-        <div id="canvasItemsLayer" class="absolute inset-0"></div>
-
-        <!-- Clean Expandable Circular Tools FAB -->
-        <div class="absolute right-3 bottom-3 z-30 flex flex-col items-center">
-          <div id="fabMenu" class="fab-menu">
-            <button id="fabDeletePage" title="Delete Page" class="dot-btn glass shadow-lg text-red-400">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                <path d="M10 11v6M14 11v6"></path>
-                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-              </svg>
-            </button>
-            <button id="fabExport" title="Export PNG" class="dot-btn glass shadow-lg text-[9px] font-mono font-bold">PNG</button>
-            <button id="fabShuffle" title="Shuffle" class="dot-btn glass shadow-lg">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line>
-                <polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line>
-                <line x1="4" y1="4" x2="9" y2="9"></line>
-              </svg>
-            </button>
-            <button id="fabText" title="Add Text" class="dot-btn glass shadow-lg font-serif italic text-lg font-bold">T</button>
-            <button id="fabStickers" title="Sticker Packs" class="dot-btn glass shadow-lg">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
-                <line x1="9" y1="9" x2="9.01" y2="9"></line>
-                <line x1="15" y1="9" x2="15.01" y2="9"></line>
-              </svg>
-            </button>
-            <label title="Import from Gallery" class="dot-btn glass shadow-lg cursor-pointer">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-                <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                <polyline points="21 15 16 10 5 21"></polyline>
-              </svg>
-              <input id="galleryImportInput" type="file" accept="image/*" multiple class="hidden" />
-            </label>
+    <!-- ==================== TAB 2: LOGBOOK (VERTICAL MONTH CALENDAR) ==================== -->
+    <section id="viewLogbook" class="absolute inset-0 hidden flex-col px-4 pb-3 pt-1">
+      <div class="flex-1 min-h-0 neu-raised rounded-[28px] p-3.5 flex flex-col relative overflow-hidden">
+        <!-- Hardware Corner Screws -->
+        <div class="flex items-center justify-between mb-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="sci-screw"></span>
+            <h2 id="calMonthLabel" class="text-sm font-extrabold tracking-tight uppercase">DEC 2026</h2>
           </div>
-          <button id="fabMain" aria-label="Tools" class="w-12 h-12 rounded-full bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] shadow-xl flex items-center justify-center text-2xl font-light active:scale-90 transition">
-            <span id="fabPlusIcon" class="transition-transform duration-200">+</span>
-          </button>
-        </div>
-      </div>
-    </section>
 
-    <!-- ==================== TAB 3: ARCHIVE ==================== -->
-    <section id="viewArchive" class="absolute inset-0 hidden flex-col px-4 pb-3 pt-1 overflow-y-auto no-scrollbar">
-      <div class="flex items-center justify-between mb-3 shrink-0">
-        <div>
-          <h2 class="text-base font-bold tracking-tight">Archive</h2>
-          <p class="text-[10px] font-mono opacity-55 uppercase tracking-wider">Auto-Saved Daily Pages</p>
+          <div class="flex items-center gap-2">
+            <button id="btnPrevMonth" aria-label="Previous Month" class="w-8 h-8 rounded-xl neu-btn flex items-center justify-center text-xs font-bold">‹</button>
+            <button id="btnNextMonth" aria-label="Next Month" class="w-8 h-8 rounded-xl neu-btn flex items-center justify-center text-xs font-bold">›</button>
+            <span class="sci-screw"></span>
+          </div>
         </div>
-        <button id="btnNewPage" class="px-3.5 py-2 rounded-full bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-xs font-semibold shadow-sm active:scale-95 transition">
-          + New Page
-        </button>
+
+        <!-- Subtle Conduit Divider -->
+        <div class="sci-pipe-h w-full mb-2.5 shrink-0 opacity-65"></div>
+
+        <!-- Weekday Labels -->
+        <div class="grid grid-cols-7 gap-1 mb-1.5 shrink-0 text-center">
+          <span class="text-[9px] font-mono uppercase opacity-55">S</span>
+          <span class="text-[9px] font-mono uppercase opacity-55">M</span>
+          <span class="text-[9px] font-mono uppercase opacity-55">T</span>
+          <span class="text-[9px] font-mono uppercase opacity-55">W</span>
+          <span class="text-[9px] font-mono uppercase opacity-55">T</span>
+          <span class="text-[9px] font-mono uppercase opacity-55">F</span>
+          <span class="text-[9px] font-mono uppercase opacity-55">S</span>
+        </div>
+
+        <!-- Single-View Full Month Vertical Calendar Grid -->
+        <div id="calendarGrid" class="flex-1 min-h-0 grid grid-cols-7 gap-1.5 auto-rows-fr"></div>
+
+        <!-- Bottom Status Bar -->
+        <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-black/5 dark:border-white/5 shrink-0">
+          <span class="sci-screw"></span>
+          <p id="monthStatsText" class="text-[9px] font-mono uppercase tracking-widest" style="color: var(--ink-muted)">0 SNAPS LOGGED</p>
+          <span class="sci-screw"></span>
+        </div>
       </div>
-      <div id="archiveGrid" class="grid grid-cols-2 gap-3 pb-4"></div>
     </section>
 
   </main>
 
-  <!-- 3-TAB BOTTOM NAV -->
+  <!-- 2-TAB BOTTOM NAV DOCK -->
   <nav class="shrink-0 px-4 pb-3 pt-1.5 z-30">
-    <div class="max-w-sm mx-auto glass rounded-2xl p-1.5 flex items-center justify-around shadow-lg">
-      <button id="navSnap" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 transition-all bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111]">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <div class="max-w-xs mx-auto neu-inset rounded-2xl p-1.5 flex items-center gap-1.5">
+      <button id="navSnap" class="flex-1 py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all accent-bg">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
           <circle cx="12" cy="13" r="4"></circle>
         </svg>
-        <span class="text-[10px] font-mono uppercase tracking-wider font-bold">Snap</span>
+        <span class="text-[11px] font-mono uppercase tracking-wider font-bold">Snap</span>
       </button>
-      <button id="navScrapbook" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 transition-all opacity-60">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-          <path d="M3 9h18M9 21V9"></path>
+
+      <button id="navLogbook" class="flex-1 py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all opacity-65">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
         </svg>
-        <span class="text-[10px] font-mono uppercase tracking-wider font-bold">Scrapbook</span>
-      </button>
-      <button id="navArchive" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 transition-all opacity-60">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 8v13H3V8"></path><path d="M1 3h22v5H1z"></path><path d="M10 12h4"></path>
-        </svg>
-        <span class="text-[10px] font-mono uppercase tracking-wider font-bold">Archive</span>
+        <span class="text-[11px] font-mono uppercase tracking-wider font-bold">Logbook</span>
       </button>
     </div>
   </nav>
 
-  <!-- SHARED BACKDROP (strictly display:none unless .is-open) -->
-  <div id="sheetBackdrop" class="sheet-backdrop"></div>
-
-  <!-- DRAWER: CUSTOMIZE SNAP (strictly display:none unless .is-open) -->
-  <div id="snapDrawer" class="drawer-sheet glass">
-    <div class="w-10 h-1 rounded-full bg-current opacity-20 mx-auto mb-3 shrink-0"></div>
-    <div class="flex items-center justify-between mb-3 shrink-0">
-      <span class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75">Customize Snap</span>
+  <!-- ==================== DAY INSPECTOR: CIRCLE -> SQUARE + SEMICIRCLE GEAR SCROLLER ==================== -->
+  <div id="dayViewer">
+    <!-- Top bar inside inspector -->
+    <div class="shrink-0 px-4 pt-3 pb-2 flex items-center justify-between">
+      <button id="btnCloseDayViewer" class="px-3.5 py-2 rounded-xl neu-btn flex items-center gap-1.5 text-xs font-mono font-bold">
+        ‹ BACK
+      </button>
+      <div class="text-center">
+        <p id="viewerDateTitle" class="text-xs font-extrabold tracking-widest uppercase">25 DEC 2026</p>
+        <p id="viewerCountText" class="text-[9px] font-mono uppercase" style="color: var(--ink-muted)">1 / 3 SNAPS</p>
+      </div>
       <div class="flex items-center gap-1.5">
-        <button id="btnSnapSave" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-mono font-bold">Save</button>
-        <button id="btnSnapFront" class="px-2.5 py-1 rounded-full border border-current/15 text-[10px] font-mono">Front</button>
-        <button id="btnSnapBack" class="px-2.5 py-1 rounded-full border border-current/15 text-[10px] font-mono">Back</button>
-        <button id="btnSnapDelete" class="px-2.5 py-1 rounded-full bg-red-500/15 text-red-500 text-[10px] font-mono font-bold">Delete</button>
-        <button data-close-drawers class="w-7 h-7 rounded-full border border-current/15 flex items-center justify-center text-xs">✕</button>
+        <button id="btnViewerSave" title="Save PNG" class="w-9 h-9 rounded-xl neu-btn flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+        <button id="btnViewerDelete" title="Delete Snap" class="w-9 h-9 rounded-xl neu-btn flex items-center justify-center text-red-400">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          </svg>
+        </button>
       </div>
     </div>
-    <div class="space-y-3 text-xs">
-      <div>
-        <p class="font-mono text-[10px] uppercase opacity-55 mb-1.5">Shape</p>
-        <div id="drawerShapePicker" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-      </div>
-      <div>
-        <p class="font-mono text-[10px] uppercase opacity-55 mb-1.5">Frame Color</p>
-        <div id="drawerColorPicker" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
-      </div>
-      <div>
-        <p class="font-mono text-[10px] uppercase opacity-55 mb-1.5">Filter</p>
-        <div id="drawerFilterPicker" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-      </div>
-      <div class="grid grid-cols-2 gap-3 pt-1">
-        <div>
-          <div class="flex justify-between font-mono text-[10px] opacity-60 mb-1"><span>Size</span><span id="snapSizeLabel">146</span></div>
-          <input id="snapSizeSlider" type="range" min="90" max="240" step="2" value="146" class="w-full accent-current" />
-        </div>
-        <div>
-          <div class="flex justify-between font-mono text-[10px] opacity-60 mb-1"><span>Tilt</span><span id="snapTiltLabel">0°</span></div>
-          <input id="snapTiltSlider" type="range" min="-25" max="25" step="1" value="0" class="w-full accent-current" />
+
+    <!-- Main Rounded-Square Enlarged Preview -->
+    <div class="flex-1 min-h-0 px-5 flex flex-col items-center justify-center relative">
+      <div id="viewerCardShell" class="relative w-full max-w-[300px] aspect-[3/4] max-h-full neu-raised rounded-[28px] p-2 overflow-hidden">
+        <div class="relative w-full h-full rounded-[22px] overflow-hidden bg-neutral-950">
+          <img id="viewerMainImg" alt="Selected snap" class="w-full h-full object-cover transition-all duration-200" />
+          <!-- Bottom-left Borderless Caption Scrim -->
+          <div id="viewerCaptionOverlay" class="absolute inset-x-0 bottom-0 pt-10 pb-3 px-3.5 bg-gradient-to-t from-black/80 via-black/35 to-transparent flex flex-col items-start text-white">
+            <p id="viewerCaptionText" class="text-sm font-semibold leading-tight drop-shadow"></p>
+            <p id="viewerTimeText" class="text-[9px] font-mono uppercase opacity-80 mt-0.5"></p>
+          </div>
         </div>
       </div>
-      <div class="flex items-center gap-2 pt-1">
-        <input id="snapCaptionInput" type="text" maxlength="32" placeholder="Caption..." class="flex-1 px-3 py-2 rounded-xl bg-black/5 dark:bg-white/10 border border-current/10 text-xs focus:outline-none" />
-        <label class="flex items-center gap-1.5 text-[10px] font-mono uppercase opacity-75 shrink-0 cursor-pointer">
-          <input id="snapShowDateToggle" type="checkbox" class="accent-current" /> Date
-        </label>
+
+      <!-- Quick Caption Edit Inline -->
+      <div class="w-full max-w-[300px] mt-2.5 neu-inset-sm rounded-full px-3 py-1.5 flex items-center gap-2 shrink-0">
+        <input id="viewerCaptionInput" type="text" maxlength="36" placeholder="Edit caption..." class="flex-1 bg-transparent text-[11px] focus:outline-none placeholder:opacity-50" />
+        <button id="btnViewerCaptionSave" class="text-[9px] font-mono font-bold uppercase accent-text">Set</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM: Bounded 3D Semicircular Gear Scroller + Orbiting Circle Snaps -->
+    <div id="gearStage" class="shrink-0 mt-1">
+      <!-- Orbiting Circular Snap Previews Hovering Along the Arc -->
+      <div id="gearThumbsLayer" class="absolute inset-0 pointer-events-none z-20"></div>
+
+      <!-- 3D Metallic Semicircle Gear Canvas -->
+      <canvas id="gearCanvas" class="w-full h-full block relative z-10"></canvas>
+
+      <!-- Fixed Top-Center Index Needle -->
+      <div class="absolute left-1/2 top-[16px] -translate-x-1/2 z-30 pointer-events-none flex flex-col items-center">
+        <div class="w-2.5 h-2.5 rounded-full accent-bg shadow-md"></div>
       </div>
     </div>
   </div>
 
-  <!-- DRAWER: ADJUST STICKER / TEXT -->
-  <div id="itemDrawer" class="drawer-sheet glass">
-    <div class="w-10 h-1 rounded-full bg-current opacity-20 mx-auto mb-3 shrink-0"></div>
-    <div class="flex items-center justify-between mb-3">
-      <span class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75">Adjust Item</span>
-      <div class="flex items-center gap-1.5">
-        <button id="btnEditTextItem" class="hidden px-2.5 py-1 rounded-full border border-current/15 text-[10px] font-mono font-bold">Edit Text</button>
-        <button id="btnItemFront" class="px-2.5 py-1 rounded-full border border-current/15 text-[10px] font-mono">Front</button>
-        <button id="btnItemDelete" class="px-2.5 py-1 rounded-full bg-red-500/15 text-red-500 text-[10px] font-mono font-bold">Delete</button>
-        <button data-close-drawers class="w-7 h-7 rounded-full border border-current/15 flex items-center justify-center text-xs">✕</button>
-      </div>
-    </div>
-    <div class="grid grid-cols-2 gap-3">
-      <div>
-        <div class="flex justify-between font-mono text-[10px] opacity-60 mb-1"><span>Scale</span><span id="itemScaleLabel">1.0×</span></div>
-        <input id="itemScaleSlider" type="range" min="0.5" max="2.4" step="0.05" value="1" class="w-full accent-current" />
-      </div>
-      <div>
-        <div class="flex justify-between font-mono text-[10px] opacity-60 mb-1"><span>Tilt</span><span id="itemTiltLabel">0°</span></div>
-        <input id="itemTiltSlider" type="range" min="-45" max="45" step="1" value="0" class="w-full accent-current" />
-      </div>
-    </div>
-  </div>
-
-  <!-- DRAWER: STICKER PACKS -->
-  <div id="stickerDrawer" class="drawer-sheet glass">
-    <div class="w-10 h-1 rounded-full bg-current opacity-20 mx-auto mb-2.5 shrink-0"></div>
-    <div class="flex items-center justify-between mb-2.5 shrink-0">
-      <span class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75">Sticker Packs</span>
-      <button data-close-drawers class="w-7 h-7 rounded-full border border-current/15 flex items-center justify-center text-xs">✕</button>
-    </div>
-    <div id="stickerPackTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-3 shrink-0"></div>
-    <div id="stickerGrid" class="grid grid-cols-4 gap-2.5 pb-2"></div>
-  </div>
-
-  <!-- MODAL: TEXT TOOL -->
-  <div id="textModal" class="modal-overlay">
-    <div class="glass w-full max-w-sm rounded-3xl p-4 shadow-2xl">
+  <!-- MODAL: ACCENT COLOR PALETTE -->
+  <div id="paletteModal" class="modal-overlay">
+    <div class="neu-raised w-full max-w-xs rounded-3xl p-4">
       <div class="flex items-center justify-between mb-3">
-        <span id="textModalTitle" class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75">Add Text</span>
-        <button id="btnCloseTextModal" class="w-7 h-7 rounded-full border border-current/15 flex items-center justify-center text-xs">✕</button>
+        <span class="font-mono text-[11px] uppercase tracking-widest font-bold">Accent Color</span>
+        <button id="btnClosePalette" class="w-7 h-7 rounded-xl neu-btn flex items-center justify-center text-xs">✕</button>
       </div>
-      <input id="textInputField" type="text" maxlength="48" placeholder="Write something..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 border border-current/10 text-sm focus:outline-none mb-3" />
-      <p class="font-mono text-[10px] uppercase opacity-55 mb-1.5">Font Style</p>
-      <div class="grid grid-cols-2 gap-1.5 mb-3" id="textFontPicker">
-        <button data-font="sans" class="py-2 rounded-xl border border-current/15 text-xs font-sans">Clean Sans</button>
-        <button data-font="mono" class="py-2 rounded-xl border border-current/15 text-xs font-mono">Typewriter</button>
-        <button data-font="serif" class="py-2 rounded-xl border border-current/15 text-base font-serif italic">Journal Serif</button>
-        <button data-font="hand" class="py-2 rounded-xl border border-current/15 text-base font-hand">Handwritten</button>
-      </div>
-      <p class="font-mono text-[10px] uppercase opacity-55 mb-1.5">Highlight</p>
-      <div class="flex items-center gap-1.5 mb-3" id="textBgPicker">
-        <button data-bg="none" class="px-3 py-1.5 rounded-full border border-current/15 text-[11px] font-mono">None</button>
-        <button data-bg="white" class="px-3 py-1.5 rounded-full border border-current/15 text-[11px] font-mono bg-white text-black">White</button>
-        <button data-bg="black" class="px-3 py-1.5 rounded-full border border-current/15 text-[11px] font-mono bg-black text-white">Black</button>
-        <button data-bg="tape" class="px-3 py-1.5 rounded-full border border-current/15 text-[11px] font-mono bg-[#F3E5AB] text-black">Tape</button>
-      </div>
-      <p class="font-mono text-[10px] uppercase opacity-55 mb-1.5">Ink Color</p>
-      <div class="flex items-center gap-2 mb-4" id="textColorPicker"></div>
-      <button id="btnConfirmText" class="w-full py-2.5 rounded-xl bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-xs font-semibold">Add to Page</button>
+      <div id="accentSwatches" class="grid grid-cols-5 gap-2.5 mb-3"></div>
+      <p class="text-[10px] font-mono text-center opacity-60">Applies instantly across UI & LEDs</p>
     </div>
   </div>
 
-  <!-- MODAL: NEW PAGE -->
-  <div id="pageModal" class="modal-overlay">
-    <div class="glass w-full max-w-sm rounded-3xl p-4 shadow-2xl">
-      <h3 class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75 mb-3">New Scrapbook Page</h3>
-      <input id="newPageTitleInput" type="text" maxlength="28" placeholder="Page title (e.g. Weekend Trip)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 border border-current/10 text-sm focus:outline-none mb-3" />
-      <div class="flex gap-2">
-        <button id="btnCancelPage" class="flex-1 py-2.5 rounded-xl border border-current/15 text-xs font-semibold">Cancel</button>
-        <button id="btnCreatePage" class="flex-1 py-2.5 rounded-xl bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-xs font-semibold">Create</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: EDIT PAGE DETAILS -->
-  <div id="editPageModal" class="modal-overlay">
-    <div class="glass w-full max-w-sm rounded-3xl p-4 shadow-2xl">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75">Edit Page Details</h3>
-        <button id="btnCloseEditPage" class="w-7 h-7 rounded-full border border-current/15 flex items-center justify-center text-xs">✕</button>
-      </div>
-      <div class="space-y-2.5 mb-4">
-        <div>
-          <label class="block font-mono text-[10px] uppercase opacity-55 mb-1">Page Name</label>
-          <input id="editPageTitleInput" type="text" maxlength="28" placeholder="e.g. Weekend Trip" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 border border-current/10 text-sm focus:outline-none" />
-        </div>
-        <div>
-          <label class="block font-mono text-[10px] uppercase opacity-55 mb-1">Date</label>
-          <input id="editPageDateInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 border border-current/10 text-sm focus:outline-none" />
-        </div>
-        <div>
-          <label class="block font-mono text-[10px] uppercase opacity-55 mb-1">Subtitle</label>
-          <input id="editPageSubtitleInput" type="text" maxlength="32" placeholder="e.g. Coffee & evening walk" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 border border-current/10 text-sm focus:outline-none" />
-        </div>
-      </div>
-      <div class="flex gap-2">
-        <button id="btnCancelEditPage" class="flex-1 py-2.5 rounded-xl border border-current/15 text-xs font-semibold">Cancel</button>
-        <button id="btnSaveEditPage" class="flex-1 py-2.5 rounded-xl bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-xs font-semibold">Save</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: EXPORT PNG PREVIEW -->
+  <!-- MODAL: EXPORT PREVIEW -->
   <div id="exportModal" class="modal-overlay">
-    <div class="glass w-full max-w-sm rounded-3xl p-4 shadow-2xl flex flex-col gap-3">
+    <div class="neu-raised w-full max-w-sm rounded-3xl p-4 flex flex-col gap-3">
       <div class="flex items-center justify-between">
-        <span class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75">Export Preview</span>
-        <button id="btnCloseExportModal" class="w-7 h-7 rounded-full border border-current/15 flex items-center justify-center text-xs">✕</button>
+        <span class="font-mono text-[11px] uppercase tracking-widest font-bold">Export PNG</span>
+        <button id="btnCloseExportModal" class="w-7 h-7 rounded-xl neu-btn flex items-center justify-center text-xs">✕</button>
       </div>
-      <div class="rounded-2xl overflow-hidden border border-current/10 bg-black/10 flex items-center justify-center max-h-[55dvh]">
-        <img id="exportPreviewImg" alt="Exported Scrapbook Page" class="w-full h-auto max-h-[55dvh] object-contain" />
+      <div class="rounded-2xl overflow-hidden neu-inset-sm flex items-center justify-center max-h-[55dvh]">
+        <img id="exportPreviewImg" alt="Exported Snap" class="w-full h-auto max-h-[55dvh] object-contain" />
       </div>
       <p class="text-[10px] font-mono opacity-60 text-center">Long-press image to save to Gallery</p>
-      <div class="flex gap-2">
-        <button id="btnShareExport" class="hidden flex-1 py-2.5 rounded-xl border border-current/15 text-xs font-semibold">Share</button>
-        <a id="btnDownloadExport" download="stampbook.png" class="flex-1 py-2.5 rounded-xl bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-xs font-semibold text-center">Download PNG</a>
-      </div>
+      <a id="btnDownloadExport" download="stampbook-snap.png" class="w-full py-2.5 rounded-xl accent-bg text-xs font-mono font-bold uppercase text-center">Download PNG</a>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-[100] px-4 py-1.5 rounded-full bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] text-[11px] font-mono shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[100] px-4 py-1.5 rounded-full neu-raised text-[10px] font-mono font-bold uppercase tracking-wider opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
   <canvas id="captureCanvas" class="hidden"></canvas>
 
@@ -784,322 +678,417 @@
     (() => {
       'use strict';
 
-      const STORAGE_KEY = 'stampbook_v3_data';
-      const THEME_KEY = 'stampbook_v3_theme';
+      const STORAGE_KEY = 'stampbook_scifi_v1';
+      const THEME_KEY = 'stampbook_scifi_theme';
+      const ACCENT_KEY = 'stampbook_scifi_accent';
       const MIN_ZOOM = 1, MAX_ZOOM = 4;
 
+      const ACCENTS = [
+        { id: 'orange', hex: '#FF6B2B', soft: 'rgba(255,107,43,0.22)', glow: 'rgba(255,107,43,0.45)' },
+        { id: 'cyan', hex: '#22D3EE', soft: 'rgba(34,211,238,0.22)', glow: 'rgba(34,211,238,0.45)' },
+        { id: 'acid', hex: '#A3E635', soft: 'rgba(163,230,53,0.22)', glow: 'rgba(163,230,53,0.45)' },
+        { id: 'crimson', hex: '#F43F5E', soft: 'rgba(244,63,94,0.22)', glow: 'rgba(244,63,94,0.45)' },
+        { id: 'violet', hex: '#A78BFA', soft: 'rgba(167,139,250,0.22)', glow: 'rgba(167,139,250,0.45)' }
+      ];
+
       const FILTERS = [
-        { id: 'normal', label: 'Normal', css: 'filter-normal', canvas: 'none', dot: '#D4D2CC' },
-        { id: 'bw', label: 'B&W', css: 'filter-bw', canvas: 'grayscale(100%) contrast(1.22)', dot: '#2A2A2D' },
-        { id: 'vintage', label: 'Vintage', css: 'filter-vintage', canvas: 'sepia(0.38) contrast(0.95)', dot: '#C4A77D' },
-        { id: 'polaroid', label: 'Polaroid', css: 'filter-polaroid', canvas: 'contrast(0.9) brightness(1.08)', dot: '#98B4C4' },
-        { id: 'warm', label: 'Warm', css: 'filter-warm', canvas: 'sepia(0.2) saturate(1.32)', dot: '#E09F5A' }
+        { id: 'normal', label: 'Normal', short: 'NORM', css: 'filter-normal', canvas: 'none', dot: '#D4D2CC' },
+        { id: 'doze', label: 'Doze', short: 'DOZE', css: 'filter-doze', canvas: 'contrast(1.55) brightness(0.94) saturate(1.28)', dot: 'radial-gradient(circle, #38ef7d 20%, #111 75%)' },
+        { id: 'bw', label: 'B&W', short: 'B&W', css: 'filter-bw', canvas: 'grayscale(100%) contrast(1.22)', dot: '#2A2A2D' },
+        { id: 'noir', label: 'Noir', short: 'NOIR', css: 'filter-noir', canvas: 'grayscale(100%) contrast(1.72) brightness(0.82)', dot: '#101012' },
+        { id: 'vintage', label: 'Vintage', short: 'VINT', css: 'filter-vintage', canvas: 'sepia(0.38) contrast(0.95)', dot: '#C4A77D' },
+        { id: 'cyber', label: 'Cyber', short: 'CYBR', css: 'filter-cyber', canvas: 'contrast(1.25) saturate(1.55) hue-rotate(-14deg)', dot: 'linear-gradient(135deg, #00F5FF, #FF2A85)' },
+        { id: 'polaroid', label: 'Polaroid', short: 'POLA', css: 'filter-polaroid', canvas: 'contrast(0.9) brightness(1.08)', dot: '#98B4C4' },
+        { id: 'warm', label: 'Warm', short: 'WARM', css: 'filter-warm', canvas: 'sepia(0.2) saturate(1.32)', dot: '#E09F5A' },
+        { id: 'grain', label: 'Grain', short: 'GRN', css: 'filter-grain', canvas: 'sepia(0.14) contrast(1.12) brightness(0.98) saturate(0.92)', dot: '#8E8B82' }
       ];
-
-      const SHAPES = [
-        { id: 'none', label: 'Borderless' },
-        { id: 'stamp', label: 'Stamp' },
-        { id: 'polaroid', label: 'Polaroid' },
-        { id: 'circle', label: 'Circle' },
-        { id: 'rounded', label: 'Rounded' },
-        { id: 'film', label: 'Film' },
-        { id: 'torn', label: 'Torn' }
-      ];
-
-      const FRAME_COLORS = [
-        { hex: '#FFFFFF', text: '#333333' },
-        { hex: '#F3EDE0', text: '#3C372E' },
-        { hex: '#141416', text: '#E5E5E7' },
-        { hex: '#2D2E33', text: '#E5E5E7' },
-        { hex: '#B7C4B1', text: '#242C21' },
-        { hex: '#D8A48F', text: '#3A231B' },
-        { hex: '#B7CFE0', text: '#1C2E3C' },
-        { hex: '#F3E5AB', text: '#3E3616' }
-      ];
-
-      const TEXT_COLORS = ['#111111', '#FFFFFF', '#D92D20', '#2E6F95', '#5C7A52', '#C58B2A'];
-
-      const STICKER_PACKS = {
-        'Mood Smileys': [
-          { id: 'ms-happy', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F6C957" stroke="#2E241C" stroke-width="2.6"/><ellipse cx="29" cy="53" rx="6" ry="3.5" fill="#E88978" opacity="0.65"/><ellipse cx="67" cy="53" rx="6" ry="3.5" fill="#E88978" opacity="0.65"/><circle cx="36" cy="42" r="3.8" fill="#2E241C"/><circle cx="60" cy="42" r="3.8" fill="#2E241C"/><path d="M35 54q13 13 26 0" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` },
-          { id: 'ms-grin', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F6C957" stroke="#2E241C" stroke-width="2.6"/><circle cx="36" cy="40" r="3.8" fill="#2E241C"/><circle cx="60" cy="40" r="3.8" fill="#2E241C"/><path d="M31 50h34a17 17 0 0 1-34 0z" fill="#2E241C"/><path d="M34 52h28v4H34z" fill="#FFF"/></svg>` },
-          { id: 'ms-laugh', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F5C44F" stroke="#2E241C" stroke-width="2.6"/><path d="M29 38l10 4-10 4M67 38l-10 4 10 4" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 51h34a17 17 0 0 1-34 0z" fill="#2E241C"/><path d="M23 49q-6 6-3 10t7-3z" fill="#6BB8EB" stroke="#2E241C" stroke-width="1.5"/><path d="M73 49q6 6 3 10t-7-3z" fill="#6BB8EB" stroke="#2E241C" stroke-width="1.5"/></svg>` },
-          { id: 'ms-love', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F6B56A" stroke="#2E241C" stroke-width="2.6"/><path d="M35 48s-9-6-9-11.5a4.8 4.8 0 0 1 9-2.2 4.8 4.8 0 0 1 9 2.2c0 5.5-9 11.5-9 11.5z" fill="#D94136"/><path d="M61 48s-9-6-9-11.5a4.8 4.8 0 0 1 9-2.2 4.8 4.8 0 0 1 9 2.2c0 5.5-9 11.5-9 11.5z" fill="#D94136"/><path d="M36 56q12 10 24 0" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` },
-          { id: 'ms-cool', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F6C957" stroke="#2E241C" stroke-width="2.6"/><rect x="20" y="34" width="24" height="15" rx="5" fill="#1E1D21"/><rect x="52" y="34" width="24" height="15" rx="5" fill="#1E1D21"/><path d="M44 40h8" stroke="#1E1D21" stroke-width="3.2"/><path d="M36 58q12 7 25-2" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` },
-          { id: 'ms-wink', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F6C957" stroke="#2E241C" stroke-width="2.6"/><circle cx="36" cy="41" r="3.8" fill="#2E241C"/><path d="M54 42q6-6 12 0" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/><path d="M36 55q13 10 25-1" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` },
-          { id: 'ms-blush', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F8C88C" stroke="#2E241C" stroke-width="2.6"/><ellipse cx="27" cy="52" rx="8" ry="4.5" fill="#E98377" opacity="0.72"/><ellipse cx="69" cy="52" rx="8" ry="4.5" fill="#E98377" opacity="0.72"/><path d="M30 42q5-5 10 0M56 42q5-5 10 0" fill="none" stroke="#2E241C" stroke-width="3" stroke-linecap="round"/><path d="M39 56q9 7 18 0" fill="none" stroke="#2E241C" stroke-width="3" stroke-linecap="round"/></svg>` },
-          { id: 'ms-calm', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#C9DAC0" stroke="#2E241C" stroke-width="2.6"/><path d="M30 43q6 5 12 0M54 43q6 5 12 0" fill="none" stroke="#2E241C" stroke-width="3" stroke-linecap="round"/><path d="M37 56q11 8 22 0" fill="none" stroke="#2E241C" stroke-width="3" stroke-linecap="round"/></svg>` },
-          { id: 'ms-sad', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#B9CDE0" stroke="#2E241C" stroke-width="2.6"/><circle cx="36" cy="44" r="3.8" fill="#2E241C"/><circle cx="60" cy="44" r="3.8" fill="#2E241C"/><path d="M36 61q12-10 24 0" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` },
-          { id: 'ms-cry', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#B2C9E0" stroke="#2E241C" stroke-width="2.6"/><rect x="33" y="45" width="6" height="22" rx="3" fill="#5CA8E6"/><rect x="57" y="45" width="6" height="22" rx="3" fill="#5CA8E6"/><path d="M29 41l10-3M67 41l-10-3" stroke="#2E241C" stroke-width="3" stroke-linecap="round"/><path d="M38 62q10-9 20 0" fill="none" stroke="#2E241C" stroke-width="3" stroke-linecap="round"/></svg>` },
-          { id: 'ms-angry', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#E48875" stroke="#2E241C" stroke-width="2.6"/><path d="M28 34l13 7M68 34l-13 7" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/><circle cx="36" cy="44" r="3.4" fill="#2E241C"/><circle cx="60" cy="44" r="3.4" fill="#2E241C"/><path d="M36 61q12-9 24 0" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` },
-          { id: 'ms-furious', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#D93B30" stroke="#2E241C" stroke-width="2.6"/><path d="M27 33l15 8M69 33l-15 8" stroke="#FFF" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="45" r="3.4" fill="#FFF"/><circle cx="60" cy="45" r="3.4" fill="#FFF"/><path d="M34 60h28" stroke="#FFF" stroke-width="3.5" stroke-linecap="round"/></svg>` },
-          { id: 'ms-surprised', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#F6C957" stroke="#2E241C" stroke-width="2.6"/><circle cx="36" cy="42" r="3.8" fill="#2E241C"/><circle cx="60" cy="42" r="3.8" fill="#2E241C"/><ellipse cx="48" cy="59" rx="8" ry="10" fill="#2E241C"/></svg>` },
-          { id: 'ms-confused', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#DDD6C7" stroke="#2E241C" stroke-width="2.6"/><circle cx="36" cy="43" r="3.4" fill="#2E241C"/><circle cx="60" cy="43" r="3.4" fill="#2E241C"/><path d="M35 58q6-5 13 0t13 0" fill="none" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` },
-          { id: 'ms-sleepy', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#BFC8E3" stroke="#2E241C" stroke-width="2.6"/><path d="M29 44q6 5 12 0M55 44q6 5 12 0" fill="none" stroke="#2E241C" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="59" r="5" fill="#2E241C"/></svg>` },
-          { id: 'ms-meh', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="39" fill="#FFF"/><circle cx="48" cy="48" r="33" fill="#D6D6DC" stroke="#2E241C" stroke-width="2.6"/><circle cx="36" cy="43" r="3.2" fill="#2E241C"/><circle cx="60" cy="43" r="3.2" fill="#2E241C"/><line x1="36" y1="58" x2="60" y2="58" stroke="#2E241C" stroke-width="3.2" stroke-linecap="round"/></svg>` }
-        ],
-        'Tape & Paper': [
-          { id: 'tape-cream', svg: `<svg viewBox="0 0 140 44" width="112" height="36"><path d="M8 6L132 6L136 12L131 19L136 27L131 38L8 38L4 29L9 21L4 13Z" fill="#EFE6CE" fill-opacity="0.92" stroke="#D1C3A1"/></svg>` },
-          { id: 'tape-grid', svg: `<svg viewBox="0 0 140 44" width="112" height="36"><path d="M6 6L134 6L137 14L132 23L136 38L7 38L3 27L8 16Z" fill="#F8F7F2" fill-opacity="0.92" stroke="#D0CCC2"/><path d="M8 14h124M8 22h124M8 30h124M24 6v32M40 6v32M56 6v32M72 6v32M88 6v32M104 6v32M120 6v32" stroke="#B7B3A8" stroke-width="0.9"/></svg>` },
-          { id: 'tape-sage', svg: `<svg viewBox="0 0 140 44" width="112" height="36"><path d="M8 6L132 6L137 15L131 24L135 38L8 38L3 28L9 17Z" fill="#B5C7B0" fill-opacity="0.88" stroke="#93A68E"/></svg>` },
-          { id: 'paperclip', svg: `<svg viewBox="0 0 70 110" width="44" height="68"><path d="M26 30v48a10 10 0 0 0 20 0V22a14 14 0 0 0-28 0v56a18 18 0 0 0 36 0V34" fill="none" stroke="#FFF" stroke-width="11" stroke-linecap="round"/><path d="M26 30v48a10 10 0 0 0 20 0V22a14 14 0 0 0-28 0v56a18 18 0 0 0 36 0V34" fill="none" stroke="#7A7770" stroke-width="4.5" stroke-linecap="round"/></svg>` }
-        ],
-        'Journal Stamps': [
-          { id: 'stamp-captured', svg: `<svg viewBox="0 0 140 58" width="108" height="44"><rect x="4" y="4" width="132" height="50" rx="8" fill="#FAF8F3"/><rect x="9" y="9" width="122" height="40" rx="5" fill="none" stroke="#2E241C" stroke-width="2.6" stroke-dasharray="10 3"/><text x="70" y="34" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="16" fill="#2E241C">CAPTURED</text></svg>` },
-          { id: 'stamp-memo', svg: `<svg viewBox="0 0 140 58" width="108" height="44"><rect x="4" y="4" width="132" height="50" rx="25" fill="#FFF7F5"/><rect x="9" y="9" width="122" height="40" rx="20" fill="none" stroke="#C93B2B" stroke-width="2.8" stroke-dasharray="8 3"/><text x="70" y="34" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="15" fill="#C93B2B">MEMORIES</text></svg>` },
-          { id: 'stamp-chennai', svg: `<svg viewBox="0 0 116 116" width="80" height="80"><circle cx="58" cy="58" r="53" fill="#FAF8F3"/><circle cx="58" cy="58" r="47" fill="none" stroke="#2E241C" stroke-width="2.4" stroke-dasharray="6 3"/><text x="58" y="54" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="12" fill="#2E241C">CHENNAI</text><text x="58" y="69" text-anchor="middle" font-family="Space Mono, monospace" font-size="9" fill="#5A5048">2026</text></svg>` },
-          { id: 'stamp-airmail', svg: `<svg viewBox="0 0 130 68" width="100" height="52"><rect x="3" y="3" width="124" height="62" rx="4" fill="#FFF"/><rect x="8" y="8" width="114" height="52" fill="none" stroke="#2D5A88" stroke-width="2"/><path d="M8 14h114M8 54h114" stroke="#C93B2B" stroke-width="4" stroke-dasharray="10 8"/><text x="65" y="39" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="15" fill="#2D5A88">AIR MAIL</text></svg>` }
-        ],
-        'Mood & Weather': [
-          { id: 'w-sun', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="38" fill="#FFF"/><g stroke="#E39D2B" stroke-width="4.5" stroke-linecap="round"><path d="M48 16v8M48 72v8M16 48h8M72 48h8M25 25l6 6M65 65l6 6M71 25l-6 6M31 65l-6 6"/></g><circle cx="48" cy="48" r="18" fill="#F2B84B" stroke="#2E241C" stroke-width="2.4"/></svg>` },
-          { id: 'w-moon', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="38" fill="#FFF"/><path d="M62 58A24 24 0 0 1 36 32a24 24 0 0 1 4-13A27 27 0 1 0 75 54a24 24 0 0 1-13 4z" fill="#2D3A54"/></svg>` },
-          { id: 'w-coffee', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="38" fill="#FFF"/><path d="M28 40h34v22a14 14 0 0 1-14 14h-6a14 14 0 0 1-14-14V40z" fill="#F5EFE4" stroke="#2E241C" stroke-width="2.5"/><path d="M62 46h6a7 7 0 0 1 0 14h-6" fill="none" stroke="#2E241C" stroke-width="2.5"/></svg>` },
-          { id: 'w-rainbow', svg: `<svg viewBox="0 0 110 70" width="80" height="52"><path d="M18 58a37 37 0 0 1 74 0" fill="none" stroke="#D96B52" stroke-width="8" stroke-linecap="round"/><path d="M26 58a29 29 0 0 1 58 0" fill="none" stroke="#F2C85B" stroke-width="8" stroke-linecap="round"/><path d="M34 58a21 21 0 0 1 42 0" fill="none" stroke="#8FB089" stroke-width="8" stroke-linecap="round"/></svg>` }
-        ],
-        'Retro Icons': [
-          { id: 'r-cam', svg: `<svg viewBox="0 0 110 86" width="80" height="62"><rect x="6" y="16" width="98" height="64" rx="12" fill="#FFF"/><rect x="12" y="22" width="86" height="52" rx="8" fill="#2B2C30"/><circle cx="55" cy="48" r="16" fill="#C9C5BB"/><circle cx="55" cy="48" r="9" fill="#18181B"/><rect x="74" y="27" width="12" height="6" rx="2" fill="#D94136"/></svg>` },
-          { id: 'r-vinyl', svg: `<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="41" fill="#FFF"/><circle cx="48" cy="48" r="35" fill="#1E1D21"/><circle cx="48" cy="48" r="12" fill="#D94136"/><circle cx="48" cy="48" r="3.5" fill="#FFF"/></svg>` }
-        ]
-      };
 
       const $ = id => document.getElementById(id);
 
-      let appData = { activePageId: '', pages: [] };
+      let snaps = []; // [{ id, dateKey, timeLabel, image, caption, filter, createdAt }]
+      let currentTab = 'snap';
       let activeFilter = 'normal';
-      let activeShape = 'stamp';
-      let activeStickerPack = 'Mood Smileys';
       let activeStream = null;
       let facingMode = 'environment';
-      let flashOn = false;
       let isDemoMode = false;
       let demoAnim = null;
-      let currentZoom = 1;
-      let wheelAngle = 0;
-      let wheelVelocity = 0;
-      let wheelDragging = false;
-      let wheelTargetZoom = null;
-      let wheelRaf = null;
-      let lastNotch = -1;
-      let selectedItemId = null;
-      let editingTextItemId = null;
-      let editingPageId = null;
-      let textModalFont = 'sans';
-      let textModalBg = 'none';
-      let textModalColor = '#111111';
-      let currentTab = 'snap';
+
+      // Vertical camera zoom roller
+      let currentZoom = 1, wheelAngle = 0, wheelVelocity = 0, wheelDragging = false, wheelRaf = null, lastNotch = -1;
+
+      // Vertical right-side filter cog wheel
+      let fGearPos = 0, fGearTarget = 0, fGearDragging = false, fGearRaf = null;
+
+      // Logbook calendar state
+      const nowInit = new Date();
+      let calYear = nowInit.getFullYear();
+      let calMonth = nowInit.getMonth();
+
+      // Day Viewer + Bounded Semicircular Gear Scroller
+      let viewerDateKey = null;
+      let viewerSnaps = [];
+      let gearPos = 0; // bounded [0, viewerSnaps.length - 1]
+      let gearTarget = 0;
+      let gearDragging = false;
+      let gearRaf = null;
+      let activeViewerIndex = 0;
 
       function getLocalDateKey(d = new Date()) {
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
-      function formatPageDateTitle(d = new Date()) {
-        const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-        return `${m[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
-      }
-      function formatDateLabel(d = new Date()) {
+      function formatTimeLabel(d = new Date()) {
         const m = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()];
         return `${String(d.getDate()).padStart(2,'0')} ${m} • ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      }
+      function formatPrettyDateKey(key) {
+        const [y, m, day] = key.split('-').map(Number);
+        const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+        return `${String(day).padStart(2,'0')} ${months[m - 1]} ${y}`;
       }
       function showToast(msg) {
         const el = $('toast');
         el.textContent = msg;
         el.classList.remove('opacity-0');
         clearTimeout(el._t);
-        el._t = setTimeout(() => el.classList.add('opacity-0'), 1700);
+        el._t = setTimeout(() => el.classList.add('opacity-0'), 1600);
       }
 
-      /* THEME */
-      function initTheme() {
-        applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
-      }
+      /* THEME & ACCENT */
       function applyTheme(mode) {
         document.documentElement.classList.toggle('dark', mode === 'dark');
-        $('metaThemeColor').setAttribute('content', mode === 'dark' ? '#09090B' : '#F4F3EF');
+        $('metaThemeColor').setAttribute('content', mode === 'dark' ? '#1B1E23' : '#E6E8EC');
+        localStorage.setItem(THEME_KEY, mode);
+        render3DRoller();
+        renderFilterGearCanvas();
+        if ($('dayViewer').classList.contains('is-open')) renderGearCanvas();
       }
-      function applyTheme(mode) {
-        document.documentElement.classList.toggle('dark', mode === 'dark');
-        $('metaThemeColor').setAttribute('content', mode === 'dark' ? '#060608' : '#F4F3EF');
+      function applyAccent(id) {
+        const a = ACCENTS.find(x => x.id === id) || ACCENTS[0];
+        const r = document.documentElement.style;
+        r.setProperty('--accent', a.hex);
+        r.setProperty('--accent-soft', a.soft);
+        r.setProperty('--accent-glow', a.glow);
+        localStorage.setItem(ACCENT_KEY, a.id);
+        renderAccentSwatches();
+        render3DRoller();
+        renderFilterGearCanvas();
+        if ($('dayViewer').classList.contains('is-open')) renderGearCanvas();
+      }
+      function applyAccent(id) {
+        const a = ACCENTS.find(x => x.id === id) || ACCENTS[0];
+        const r = document.documentElement.style;
+        r.setProperty('--accent', a.hex);
+        r.setProperty('--accent-soft', a.soft);
+        r.setProperty('--accent-glow', a.glow);
+        localStorage.setItem(ACCENT_KEY, a.id);
+        renderAccentSwatches();
+        render3DRoller();
+        if ($('dayViewer').classList.contains('is-open')) renderGearCanvas();
+      }
+      function renderAccentSwatches() {
+        const cur = localStorage.getItem(ACCENT_KEY) || 'orange';
+        $('accentSwatches').innerHTML = ACCENTS.map(a => `
+          <button data-acc="${a.id}" class="aspect-square rounded-full transition transform active:scale-90 ${cur === a.id ? 'ring-2 ring-offset-2 ring-white scale-110' : ''}"
+            style="background:${a.hex}; box-shadow: 0 4px 10px ${a.glow};"></button>
+        `).join('');
+        $('accentSwatches').querySelectorAll('button').forEach(b => {
+          b.onclick = () => { applyAccent(b.dataset.acc); showToast(`Accent: ${b.dataset.acc}`); };
+        });
       }
 
-      /* STORAGE & DAILY ROLLOVER */
-      function getActivePage() {
-        return appData.pages.find(p => p.id === appData.activePageId) || appData.pages[0];
-      }
-      function ensureTodayPage(notify = false) {
-        const key = getLocalDateKey();
-        const active = getActivePage();
-        if (active && active.dateKey === key) return active;
-        let today = appData.pages.find(p => p.dateKey === key);
-        if (!today) {
-          today = {
-            id: 'page-' + key + '-' + Date.now(),
-            dateKey: key,
-            title: formatPageDateTitle(new Date()),
-            subtitle: 'DAILY INSTANTS',
-            createdAt: Date.now(),
-            items: []
-          };
-          appData.pages.unshift(today);
-          appData.activePageId = today.id;
-          saveData();
-          if (notify) showToast(`New page: ${today.title}`);
-        } else {
-          appData.activePageId = today.id;
-          saveData();
-        }
-        return today;
-      }
-      function loadData() {
+      /* STORAGE */
+      function loadSnaps() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
-            appData = JSON.parse(raw);
-          } else {
-            const key = getLocalDateKey();
-            appData = {
-              activePageId: 'page-' + key,
-              pages: [{
-                id: 'page-' + key,
-                dateKey: key,
-                title: formatPageDateTitle(new Date()),
-                subtitle: 'DAILY INSTANTS',
-                createdAt: Date.now(),
-                items: []
-              }]
-            };
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) { snaps = parsed; return; }
           }
-        } catch {
-          const key = getLocalDateKey();
-          appData = { activePageId: 'p1', pages: [{ id: 'p1', dateKey: key, title: formatPageDateTitle(new Date()), subtitle: 'DAILY INSTANTS', createdAt: Date.now(), items: [] }] };
-        }
-        ensureTodayPage(false);
-        updateHeaderLabels();
-      }
-      function saveData() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch { showToast('Storage full'); }
-        updateHeaderLabels();
-      }
-      function updateHeaderLabels() {
-        const page = getActivePage();
-        if (!page) return;
-        $('headerPageName').textContent = page.title;
-        $('canvasPageTitle').textContent = page.title;
-        $('canvasPageDate').textContent = page.subtitle || 'DAILY INSTANTS';
-      }
-
-      /* TABS & STRICT DRAWER/POPOVER CONTROL */
-      function closeAllPopovers() {
-        ['popFilter', 'popShape'].forEach(id => $(id).classList.remove('is-open'));
-        ['dotFilter', 'dotShape'].forEach(id => $(id).classList.remove('active-dot'));
-      }
-      function togglePopover(popId, btnId) {
-        const pop = $(popId);
-        const willOpen = !pop.classList.contains('is-open');
-        closeAllPopovers();
-        if (willOpen) {
-          pop.classList.add('is-open');
-          $(btnId).classList.add('active-dot');
-        }
-      }
-      function closeAllDrawers() {
-        $('sheetBackdrop').classList.remove('is-open');
-        ['snapDrawer', 'itemDrawer', 'stickerDrawer'].forEach(id => $(id).classList.remove('is-open'));
-      }
-      function openDrawer(id) {
-        closeAllDrawers();
-        $('sheetBackdrop').classList.add('is-open');
-        $(id).classList.add('is-open');
-      }
-      function switchTab(tab) {
-        if (tab === currentTab) return;
-        const order = { snap: 0, scrapbook: 1, archive: 2 };
-        const dirClass = order[tab] > order[currentTab] ? 'tab-slide-right' : 'tab-slide-left';
-        currentTab = tab;
-        closeAllPopovers();
-        closeAllDrawers();
-        selectedItemId = null;
-        $('fabMenu').classList.remove('is-open');
-        $('fabPlusIcon').style.transform = 'rotate(0deg)';
-        const views = { snap: 'viewSnap', scrapbook: 'viewScrapbook', archive: 'viewArchive' };
-        const navs = { snap: 'navSnap', scrapbook: 'navScrapbook', archive: 'navArchive' };
-        Object.keys(views).forEach(k => {
-          const v = $(views[k]);
-          v.classList.remove('tab-slide-right', 'tab-slide-left');
-          if (k === tab) {
-            v.classList.remove('hidden');
-            v.classList.add('flex');
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                v.classList.add(dirClass);
+          // Migrate any existing v3 scrapbook snaps if present
+          const legacyRaw = localStorage.getItem('stampbook_v3_data');
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            const migrated = [];
+            (legacy.pages || []).forEach(p => {
+              (p.items || []).forEach(it => {
+                if (it.type === 'snap' && it.image) {
+                  migrated.push({
+                    id: it.id || ('sn-' + Date.now() + Math.random()),
+                    dateKey: p.dateKey || getLocalDateKey(),
+                    timeLabel: it.date || formatTimeLabel(),
+                    image: it.image,
+                    caption: it.caption || '',
+                    filter: it.filter || 'normal',
+                    createdAt: p.createdAt || Date.now()
+                  });
+                }
               });
             });
-          } else {
-            v.classList.add('hidden');
-            v.classList.remove('flex');
+            snaps = migrated;
+            if (snaps.length) saveSnaps();
           }
-          $(navs[k]).className = k === tab
-            ? 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 transition-all bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111]'
-            : 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 transition-all opacity-60';
-        });
-        if (tab === 'snap') { resizeRollerCanvases(); render3DRoller(); }
-        if (tab === 'scrapbook') renderScrapbook();
-        if (tab === 'archive') renderArchive();
+        } catch { snaps = []; }
+      }
+      function saveSnaps() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snaps)); }
+        catch { showToast('Storage full'); }
       }
 
-      /* CAMERA, POPOVERS & 3D ROLLER */
+      /* NAVIGATION */
+      function switchTab(tab) {
+        if (tab === currentTab) return;
+        const dirClass = tab === 'logbook' ? 'tab-slide-right' : 'tab-slide-left';
+        currentTab = tab;
+
+        const isSnap = tab === 'snap';
+        const showEl = isSnap ? $('viewSnap') : $('viewLogbook');
+        const hideEl = isSnap ? $('viewLogbook') : $('viewSnap');
+
+        // Hide previous view
+        hideEl.classList.add('hidden');
+        hideEl.classList.remove('flex', 'tab-slide-right', 'tab-slide-left');
+
+        // Show target view with directional slide-in animation
+        showEl.classList.remove('hidden', 'tab-slide-right', 'tab-slide-left');
+        showEl.classList.add('flex');
+        void showEl.offsetWidth; // force reflow so animation always replays
+        showEl.classList.add(dirClass);
+
+        // Update bottom dock active styling
+        $('navSnap').classList.toggle('accent-bg', isSnap);
+        $('navSnap').classList.toggle('opacity-65', !isSnap);
+        $('navLogbook').classList.toggle('accent-bg', !isSnap);
+        $('navLogbook').classList.toggle('opacity-65', isSnap);
+
+        if (isSnap) {
+          resizeRollerCanvas();
+          render3DRoller();
+          resizeFilterGearCanvas();
+          renderFilterGearCanvas();
+          renderFilterThumbs();
+        } else {
+          renderCalendar();
+        }
+      }
+
+      /* CAMERA */
       function applyActiveFilter(id) {
         activeFilter = id;
-        const f = FILTERS.find(x => x.id === activeFilter) || FILTERS[0];
+        const idx = FILTERS.findIndex(x => x.id === id);
+        const f = FILTERS[idx >= 0 ? idx : 0];
         $('cameraVideo').className = `w-full h-full object-cover origin-center transition-transform duration-150 ${f.css}`;
         $('demoViewfinder').className = `${isDemoMode ? '' : 'hidden'} w-full h-full object-cover ${f.css}`;
-        updateVfBadge();
-        buildCameraPopovers();
-        showToast(`Filter: ${f.label}`);
-      }
-      function cycleFilter(dir = 1) {
-        const idx = FILTERS.findIndex(f => f.id === activeFilter);
-        const next = FILTERS[(idx + dir + FILTERS.length) % FILTERS.length];
-        applyActiveFilter(next.id);
-      }
-      function cycleShape() {
-        const idx = SHAPES.findIndex(s => s.id === activeShape);
-        const next = SHAPES[(idx + 1) % SHAPES.length];
-        activeShape = next.id;
-        renderVfShapeOverlay();
-        updateVfBadge();
-        buildCameraPopovers();
-        showToast(`Frame: ${next.label}`);
-      }
-      function updateVfBadge() {
-        const f = FILTERS.find(x => x.id === activeFilter) || FILTERS[0];
-        const s = SHAPES.find(x => x.id === activeShape) || SHAPES[0];
-        const el = $('vfBadgeText');
-        if (el) el.textContent = `${f.label.toUpperCase()} • ${s.label.toUpperCase()}`;
+        $('dozeOverlay').classList.toggle('is-active', f.id === 'doze');
+        $('vfFilterBadge').textContent = f.label.toUpperCase();
+        if ($('filterReadout')) $('filterReadout').textContent = f.short;
+        if (idx >= 0 && !fGearDragging) {
+          fGearTarget = idx;
+          ensureFilterGearLoop();
+        }
       }
 
-      function renderVfShapeOverlay() {
-        const overlay = $('vfShapeOverlay');
-        if (!overlay) return;
-        const map = {
-          none: '',
-          stamp: '<div class="w-full h-full border-[3px] border-dashed border-white/80 rounded-md shadow-inner"></div>',
-          polaroid: '<div class="w-full h-full border-[10px] border-b-[38px] border-white/85 rounded-sm shadow-inner"></div>',
-          circle: '<div class="w-64 h-64 rounded-full border-[3px] border-white/85 shadow-[0_0_0_9999px_rgba(0,0,0,0.28)]"></div>',
-          rounded: '<div class="w-full h-full border-[3px] border-white/85 rounded-[28px]"></div>',
-          film: '<div class="w-full h-full border-x-[14px] border-y-[4px] border-black/65 border-dashed"></div>',
-          torn: '<div class="w-full h-full border-[3px] border-dotted border-white/85 rounded-lg"></div>'
+      /* RIGHT-SIDE VERTICAL FILTER COG WHEEL */
+      function resizeFilterGearCanvas() {
+        const c = $('filterGearCanvas');
+        if (!c) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r = c.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
+      }
+      function renderFilterGearCanvas() {
+        const c = $('filterGearCanvas');
+        if (!c || !c.width || !c.height) return;
+        const w = c.width, h = c.height, ctx = c.getContext('2d');
+        const isDark = document.documentElement.classList.contains('dark');
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#FF6B2B';
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = isDark ? '#12151A' : '#CFD4DC';
+        ctx.fillRect(0, 0, w, h);
+
+        // Mirror image of left zoom cog wheel: centered off the right edge
+        const cx = w * 1.62;
+        const cy = h / 2;
+        const gearR = Math.min(h * 0.36, w * 1.15);
+        const outerR = gearR + w * 0.24;
+        const innerR = gearR - w * 0.04;
+        const teeth = 20;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-fGearPos * 0.36);
+
+        ctx.beginPath();
+        for (let i = 0; i < teeth; i++) {
+          const a0 = (i / teeth) * Math.PI * 2;
+          const step = (Math.PI * 2) / teeth;
+          const a1 = a0 + step * 0.18;
+          const a2 = a0 + step * 0.48;
+          const a3 = a0 + step * 0.66;
+          if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+          else ctx.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+          ctx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+          ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+          ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
+        }
+        ctx.closePath();
+
+        const g = ctx.createRadialGradient(gearR * 0.2, -gearR * 0.2, 6, 0, 0, outerR);
+        if (isDark) { g.addColorStop(0, '#444B57'); g.addColorStop(0.55, '#262B33'); g.addColorStop(1, '#14171D'); }
+        else { g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.55, '#D8DDE5'); g.addColorStop(1, '#A9B1BE'); }
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.9)';
+        ctx.lineWidth = Math.max(1, w * 0.025);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, gearR * 0.72, 0, Math.PI * 2);
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = 0.75;
+        ctx.lineWidth = Math.max(2, w * 0.06);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.restore();
+
+        const vig = ctx.createLinearGradient(0, 0, 0, h);
+        vig.addColorStop(0, 'rgba(0,0,0,0.48)'); vig.addColorStop(0.18, 'rgba(0,0,0,0)');
+        vig.addColorStop(0.82, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,0.48)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, w, h);
+      }
+      function renderFilterThumbs() {
+        const layer = $('filterThumbsLayer');
+        if (!layer) return;
+        const h = 196;
+        const cx = 66, cy = h / 2, r = 68;
+        layer.innerHTML = FILTERS.map((f, idx) => {
+          const offset = idx - fGearPos;
+          const deg = 180 + offset * 26;
+          const rad = (deg * Math.PI) / 180;
+          const x = cx + Math.cos(rad) * r;
+          const y = cy + Math.sin(rad) * r;
+          const dist = Math.abs(offset);
+          const isActive = Math.round(fGearPos) === idx;
+          const size = isActive ? 28 : Math.max(18, 24 - dist * 2.5);
+          const opacity = dist > 2.6 ? 0 : Math.max(0.25, 1 - dist * 0.3);
+          return `
+            <button data-fi="${idx}" title="${f.label}"
+              style="position:absolute;left:${x}px;top:${y}px;width:${size}px;height:${size}px;transform:translate(-50%,-50%);opacity:${opacity};background:${f.dot};pointer-events:auto;"
+              class="rounded-full shadow-lg transition-[box-shadow] duration-150 ${isActive ? 'accent-ring' : 'border border-white/30'} flex items-center justify-center">
+              <span class="text-[6px] font-mono font-bold text-white drop-shadow">${f.short[0]}</span>
+            </button>
+          `;
+        }).join('');
+        layer.querySelectorAll('[data-fi]').forEach(btn => {
+          btn.onclick = e => {
+            e.stopPropagation();
+            const target = Number(btn.dataset.fi);
+            fGearTarget = target;
+            applyActiveFilter(FILTERS[target].id);
+            showToast(`Effect: ${FILTERS[target].label}`);
+            ensureFilterGearLoop();
+          };
+        });
+      }
+      function ensureFilterGearLoop() {
+        if (fGearRaf) return;
+        const step = () => {
+          const maxIdx = FILTERS.length - 1;
+          fGearTarget = Math.max(0, Math.min(maxIdx, fGearTarget));
+          const diff = fGearTarget - fGearPos;
+          if (!fGearDragging && Math.abs(diff) > 0.005) {
+            fGearPos += diff * 0.24;
+            renderFilterGearCanvas();
+            renderFilterThumbs();
+            fGearRaf = requestAnimationFrame(step);
+          } else if (!fGearDragging) {
+            fGearPos = fGearTarget;
+            renderFilterGearCanvas();
+            renderFilterThumbs();
+            fGearRaf = null;
+          } else {
+            renderFilterGearCanvas();
+            renderFilterThumbs();
+            fGearRaf = requestAnimationFrame(step);
+          }
         };
-        overlay.innerHTML = map[activeShape] || '';
+        fGearRaf = requestAnimationFrame(step);
+      }
+      function initFilterGear() {
+        const bay = $('filterGearBay');
+        let startY = 0, startPos = 0;
+        const down = e => {
+          fGearDragging = true;
+          startY = e.touches ? e.touches[0].clientY : e.clientY;
+          startPos = fGearPos;
+          ensureFilterGearLoop();
+        };
+        const move = e => {
+          if (!fGearDragging) return;
+          const y = e.touches ? e.touches[0].clientY : e.clientY;
+          const dy = startY - y;
+          fGearPos = Math.max(0, Math.min(FILTERS.length - 1, startPos + dy / 34));
+          const nearest = Math.round(fGearPos);
+          if (FILTERS[nearest] && FILTERS[nearest].id !== activeFilter) {
+            activeFilter = FILTERS[nearest].id;
+            const f = FILTERS[nearest];
+            $('cameraVideo').className = `w-full h-full object-cover origin-center transition-transform duration-150 ${f.css}`;
+            $('demoViewfinder').className = `${isDemoMode ? '' : 'hidden'} w-full h-full object-cover ${f.css}`;
+            $('dozeOverlay').classList.toggle('is-active', f.id === 'doze');
+            $('vfFilterBadge').textContent = f.label.toUpperCase();
+            $('filterReadout').textContent = f.short;
+            if (navigator.vibrate) navigator.vibrate(5);
+          }
+          if (e.cancelable) e.preventDefault();
+        };
+        const up = () => {
+          if (!fGearDragging) return;
+          fGearDragging = false;
+          fGearTarget = Math.round(fGearPos);
+          ensureFilterGearLoop();
+        };
+        const wheel = e => {
+          e.preventDefault();
+          const next = Math.max(0, Math.min(FILTERS.length - 1, Math.round(fGearTarget + Math.sign(e.deltaY || e.deltaX))));
+          fGearTarget = next;
+          applyActiveFilter(FILTERS[next].id);
+          ensureFilterGearLoop();
+        };
+        bay.addEventListener('mousedown', down);
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', up);
+        bay.addEventListener('touchstart', down, { passive: true });
+        window.addEventListener('touchmove', move, { passive: false });
+        window.addEventListener('touchend', up);
+        bay.addEventListener('wheel', wheel, { passive: false });
+        resizeFilterGearCanvas();
+        renderFilterGearCanvas();
+        renderFilterThumbs();
+      }
+
+      /* Apply Doze halftone / CRT dot-matrix effect onto a canvas */
+      function applyDozeEffectToCanvas(ctx, w, h) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.42)';
+        for (let y = 0; y < h; y += 6) {
+          for (let x = 0; x < w; x += 6) {
+            ctx.fillRect(x, y, 2, 2);
+          }
+        }
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1);
+        const vig = ctx.createRadialGradient(w / 2, h / 2, w * 0.28, w / 2, h / 2, h * 0.66);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(0,0,0,0.92)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
       }
 
       async function initCamera() {
-        if (activeStream) {
-          activeStream.getTracks().forEach(t => t.stop());
-          activeStream = null;
-        }
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          enableDemoViewfinder();
-          return;
-        }
+        if (activeStream) { activeStream.getTracks().forEach(t => t.stop()); activeStream = null; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { enableDemoViewfinder(); return; }
         try {
           const stream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode, width: { ideal: 1280 }, height: { ideal: 1706 } },
@@ -1108,57 +1097,59 @@
           activeStream = stream;
           isDemoMode = false;
           if (demoAnim) cancelAnimationFrame(demoAnim);
-          const video = $('cameraVideo');
-          video.srcObject = stream;
-          video.classList.remove('hidden');
+          const v = $('cameraVideo');
+          v.srcObject = stream;
+          v.classList.remove('hidden');
           $('demoViewfinder').classList.add('hidden');
-          $('camStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
-          $('camStatusText').textContent = facingMode === 'user' ? 'FRONT CAM' : 'REAR CAM';
+          $('camStatusDot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+          $('camStatusText').textContent = facingMode === 'user' ? 'FRONT' : 'REAR';
           applyZoom();
-        } catch (err) {
-          enableDemoViewfinder();
-        }
+        } catch { enableDemoViewfinder(); }
       }
 
-      function buildCameraPopovers() {
-        $('popFilter').innerHTML = FILTERS.map(f => `
-          <button data-f="${f.id}" class="flex flex-col items-center gap-0.5 px-1.5 py-0.5 active:scale-90 transition">
-            <span class="w-7 h-7 rounded-full border-2 ${f.id === activeFilter ? 'border-accent scale-110' : 'border-black/15 dark:border-white/20'}" style="background:${f.dot}"></span>
-            <span class="text-[8px] font-mono uppercase opacity-80">${f.label}</span>
-          </button>
-        `).join('');
-        $('popFilter').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-          applyActiveFilter(b.dataset.f);
-        }));
-
-        $('popShape').innerHTML = SHAPES.map(s => `
-          <button data-s="${s.id}" class="px-3 py-1.5 rounded-full text-[10px] font-mono shrink-0 border transition ${s.id === activeShape ? 'bg-[#111111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111111] border-transparent' : 'border-current/15 opacity-75'}">${s.label}</button>
-        `).join('');
-        $('popShape').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-          activeShape = b.dataset.s;
-          renderVfShapeOverlay();
-          updateVfBadge();
-          buildCameraPopovers();
-          showToast(`Frame: ${activeShape}`);
-        }));
+      function enableDemoViewfinder() {
+        isDemoMode = true;
+        $('cameraVideo').classList.add('hidden');
+        const c = $('demoViewfinder');
+        c.classList.remove('hidden');
+        c.width = 450; c.height = 600;
+        $('camStatusDot').className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        $('camStatusText').textContent = 'SIM';
+        let t = 0;
+        const draw = () => {
+          t += 0.015;
+          const ctx = c.getContext('2d');
+          ctx.save();
+          ctx.translate(c.width / 2, c.height / 2);
+          ctx.scale(currentZoom, currentZoom);
+          ctx.translate(-c.width / 2, -c.height / 2);
+          const g = ctx.createLinearGradient(0, 0, 0, 600);
+          g.addColorStop(0, '#1C2430'); g.addColorStop(0.55, '#4A5F72'); g.addColorStop(1, '#E07A4B');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, 450, 600);
+          ctx.fillStyle = 'rgba(255,244,225,0.88)';
+          ctx.beginPath(); ctx.arc(285 + Math.sin(t) * 14, 185 + Math.cos(t) * 6, 44, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(15,18,22,0.38)';
+          ctx.beginPath(); ctx.moveTo(0, 435); ctx.quadraticCurveTo(150, 355, 310, 430); ctx.lineTo(450, 395); ctx.lineTo(450, 600); ctx.lineTo(0, 600); ctx.fill();
+          ctx.restore();
+          demoAnim = requestAnimationFrame(draw);
+        };
+        if (demoAnim) cancelAnimationFrame(demoAnim);
+        draw();
       }
-      /* 3D Cylindrical Vertical Mouse-Wheel Zoom Roller */
-      function resizeRollerCanvases() {
-        const c1 = $('rollerCanvas');
-        if (!c1) return;
+
+      /* VERTICAL 3D ZOOM ROLLER */
+      function resizeRollerCanvas() {
+        const c = $('rollerCanvas');
+        if (!c) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const r1 = c1.getBoundingClientRect();
-        if (r1.width > 0 && r1.height > 0) {
-          c1.width = Math.round(r1.width * dpr);
-          c1.height = Math.round(r1.height * dpr);
-        }
+        const r = c.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
       }
       function initRoller() {
         const dial = $('rollerDial');
         let lastY = 0, lastT = 0;
         const down = e => {
-          e.stopPropagation();
-          wheelDragging = true; wheelTargetZoom = null; wheelVelocity = 0;
+          wheelDragging = true; wheelVelocity = 0;
           lastY = e.touches ? e.touches[0].clientY : e.clientY; lastT = performance.now();
           ensureWheelLoop();
         };
@@ -1169,13 +1160,13 @@
           const dy = lastY - y, dt = Math.max(1, now - lastT);
           lastY = y; lastT = now;
           wheelVelocity = (dy / dt) * 0.14;
-          setZoomValue(currentZoom + dy * 0.014, true, true);
+          setZoomValue(currentZoom + dy * 0.015, true);
           if (e.cancelable) e.preventDefault();
         };
         const up = () => { if (!wheelDragging) return; wheelDragging = false; ensureWheelLoop(); };
         const wheel = e => {
-          e.preventDefault(); wheelTargetZoom = null;
-          wheelVelocity += -Math.sign(e.deltaY || e.deltaX) * 0.05;
+          e.preventDefault();
+          wheelVelocity += -Math.sign(e.deltaY || e.deltaX) * 0.06;
           ensureWheelLoop();
         };
         dial.addEventListener('mousedown', down);
@@ -1185,29 +1176,24 @@
         window.addEventListener('touchmove', move, { passive: false });
         window.addEventListener('touchend', up);
         dial.addEventListener('wheel', wheel, { passive: false });
-        resizeRollerCanvases();
+        resizeRollerCanvas();
         render3DRoller();
       }
       function ensureWheelLoop() {
         if (wheelRaf) return;
         const step = () => {
           let more = false;
-          if (wheelTargetZoom !== null) {
-            const diff = wheelTargetZoom - currentZoom;
-            if (Math.abs(diff) > 0.01) { setZoomValue(currentZoom + diff * 0.2, true, true); more = true; }
-            else { setZoomValue(wheelTargetZoom, false, true); wheelTargetZoom = null; }
-          } else if (!wheelDragging && Math.abs(wheelVelocity) > 0.002) {
+          if (!wheelDragging && Math.abs(wheelVelocity) > 0.002) {
             const next = currentZoom + wheelVelocity;
-            if (next <= MIN_ZOOM || next >= MAX_ZOOM) { setZoomValue(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next)), true, true); wheelVelocity = 0; }
-            else { setZoomValue(next, true, true); wheelVelocity *= 0.89; more = true; }
+            if (next <= MIN_ZOOM || next >= MAX_ZOOM) { setZoomValue(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next)), true); wheelVelocity = 0; }
+            else { setZoomValue(next, true); wheelVelocity *= 0.89; more = true; }
           } else if (wheelDragging) more = true;
           render3DRoller();
           wheelRaf = more ? requestAnimationFrame(step) : null;
         };
         wheelRaf = requestAnimationFrame(step);
       }
-      function setZoomValue(val, haptic = false, fromLoop = false) {
-        if (!fromLoop) { wheelTargetZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +val.toFixed(2))); ensureWheelLoop(); return; }
+      function setZoomValue(val, haptic) {
         currentZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +val.toFixed(2)));
         wheelAngle = (currentZoom - MIN_ZOOM) * Math.PI * 1.65;
         const n = Math.round(currentZoom * 10);
@@ -1220,58 +1206,95 @@
         $('cameraVideo').style.transform = `scale(${currentZoom}) scaleX(${m})`;
       }
       function render3DRoller() {
-        const c1 = $('rollerCanvas');
-        if (!c1 || !c1.width || !c1.height) return;
-        const w = c1.width, h = c1.height, ctx = c1.getContext('2d');
+        const c = $('rollerCanvas');
+        if (!c || !c.width || !c.height) return;
+        const w = c.width, h = c.height, ctx = c.getContext('2d');
+        const isDark = document.documentElement.classList.contains('dark');
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#FF6B2B';
         ctx.clearRect(0, 0, w, h);
-        const g = ctx.createLinearGradient(0, 0, 0, h);
-        g.addColorStop(0, '#09090D'); g.addColorStop(0.5, '#3E3E48'); g.addColorStop(1, '#09090D');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-        const ribs = 26, r = h * 0.48, cy = h / 2;
-        for (let i = 0; i < ribs; i++) {
-          const th = ((i / ribs) * Math.PI * 2 + wheelAngle) % (Math.PI * 2);
-          const cosT = Math.cos(th), sinT = Math.sin(th);
-          if (cosT <= 0.02) continue;
-          const y = cy + sinT * r, rh = Math.max(1.5, (h / 34) * cosT);
-          const lum = Math.round(32 + Math.pow(cosT, 1.4) * 145);
-          ctx.fillStyle = `rgb(${lum},${lum},${Math.min(255, lum + 10)})`;
-          ctx.fillRect(0, y - rh / 2, w, rh);
-        }
-      }
 
-      function enableDemoViewfinder() {
-        isDemoMode = true;
-        $('cameraVideo').classList.add('hidden');
-        const c = $('demoViewfinder');
-        c.classList.remove('hidden');
-        c.width = 450; c.height = 600;
-        $('camStatusDot').className = 'w-2 h-2 rounded-full bg-amber-400';
-        $('camStatusText').textContent = 'DEMO CAM';
-        let t = 0;
-        const draw = () => {
-          t += 0.015;
-          const ctx = c.getContext('2d');
-          ctx.save();
-          ctx.translate(c.width/2, c.height/2);
-          ctx.scale(currentZoom, currentZoom);
-          ctx.translate(-c.width/2, -c.height/2);
-          const g = ctx.createLinearGradient(0, 0, 0, 600);
-          g.addColorStop(0, '#2D4059'); g.addColorStop(0.55, '#8FA8B8'); g.addColorStop(1, '#E09F3E');
-          ctx.fillStyle = g; ctx.fillRect(0, 0, 450, 600);
-          ctx.fillStyle = 'rgba(255,250,235,0.85)';
-          ctx.beginPath(); ctx.arc(280 + Math.sin(t)*12, 180 + Math.cos(t)*6, 46, 0, Math.PI*2); ctx.fill();
-          ctx.fillStyle = 'rgba(20,20,24,0.28)';
-          ctx.beginPath(); ctx.moveTo(0,430); ctx.quadraticCurveTo(150,360,300,425); ctx.lineTo(450,395); ctx.lineTo(450,600); ctx.lineTo(0,600); ctx.fill();
-          ctx.restore();
-          demoAnim = requestAnimationFrame(draw);
-        };
-        if (demoAnim) cancelAnimationFrame(demoAnim);
-        draw();
+        // Recessed bay background
+        ctx.fillStyle = isDark ? '#12151A' : '#CFD4DC';
+        ctx.fillRect(0, 0, w, h);
+
+        // Half-exposed machined cog wheel centered on the left edge
+        const cx = -w * 0.62;
+        const cy = h / 2;
+        const gearR = Math.min(h * 0.36, w * 1.15);
+        const outerR = gearR + w * 0.24;
+        const innerR = gearR - w * 0.04;
+        const teeth = 20;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(wheelAngle * 0.85);
+
+        ctx.beginPath();
+        for (let i = 0; i < teeth; i++) {
+          const a0 = (i / teeth) * Math.PI * 2;
+          const step = (Math.PI * 2) / teeth;
+          const a1 = a0 + step * 0.18;
+          const a2 = a0 + step * 0.48;
+          const a3 = a0 + step * 0.66;
+          if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+          else ctx.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+          ctx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+          ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+          ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
+        }
+        ctx.closePath();
+
+        const g = ctx.createRadialGradient(-gearR * 0.2, -gearR * 0.2, 6, 0, 0, outerR);
+        if (isDark) {
+          g.addColorStop(0, '#444B57');
+          g.addColorStop(0.55, '#262B33');
+          g.addColorStop(1, '#14171D');
+        } else {
+          g.addColorStop(0, '#FFFFFF');
+          g.addColorStop(0.55, '#D8DDE5');
+          g.addColorStop(1, '#A9B1BE');
+        }
+        ctx.fillStyle = g;
+        ctx.shadowColor = isDark ? 'rgba(0,0,0,0.7)' : 'rgba(100,110,125,0.45)';
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+
+        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.9)';
+        ctx.lineWidth = Math.max(1, w * 0.025);
+        ctx.stroke();
+
+        // Inner accent track ring
+        ctx.beginPath();
+        ctx.arc(0, 0, gearR * 0.72, 0, Math.PI * 2);
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = 0.75;
+        ctx.lineWidth = Math.max(2, w * 0.06);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Hex hub screws around the face
+        for (let i = 0; i < 8; i++) {
+          const sa = (i / 8) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(Math.cos(sa) * gearR * 0.52, Math.sin(sa) * gearR * 0.52, Math.max(2, w * 0.06), 0, Math.PI * 2);
+          ctx.fillStyle = isDark ? '#12151A' : '#B8C0CC';
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Top & bottom vignette for recessed cylindrical depth
+        const vig = ctx.createLinearGradient(0, 0, 0, h);
+        vig.addColorStop(0, 'rgba(0,0,0,0.48)');
+        vig.addColorStop(0.18, 'rgba(0,0,0,0)');
+        vig.addColorStop(0.82, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(0,0,0,0.48)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, w, h);
       }
 
       /* CAPTURE */
       function captureSnap() {
-        closeAllPopovers();
         const fl = $('flashOverlay');
         fl.classList.remove('flash-active'); void fl.offsetWidth; fl.classList.add('flash-active');
         const out = $('captureCanvas');
@@ -1281,664 +1304,465 @@
         if (!isDemoMode && activeStream) {
           const v = $('cameraVideo'), vw = v.videoWidth || 480, vh = v.videoHeight || 640;
           const ratio = 3 / 4;
-          const sh = vw/vh > ratio ? vh/currentZoom : (vw/currentZoom)/ratio;
+          const sh = vw / vh > ratio ? vh / currentZoom : (vw / currentZoom) / ratio;
           const sw = sh * ratio;
           ctx.save();
           if (facingMode === 'user') { ctx.translate(out.width, 0); ctx.scale(-1, 1); }
-          ctx.drawImage(v, (vw-sw)/2, (vh-sh)/2, sw, sh, 0, 0, out.width, out.height);
+          ctx.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, out.width, out.height);
           ctx.restore();
         } else {
           ctx.drawImage($('demoViewfinder'), 0, 0, out.width, out.height);
         }
         ctx.filter = 'none';
-        addSnapToActivePage(out.toDataURL('image/jpeg', 0.82));
+        if (activeFilter === 'doze') applyDozeEffectToCanvas(ctx, out.width, out.height);
+        addSnap(out.toDataURL('image/jpeg', 0.84), activeFilter);
       }
-
-      function addSnapToActivePage(dataUrl) {
-        const page = ensureTodayPage(true);
-        const maxZ = page.items.reduce((m, i) => Math.max(m, i.z || 1), 0);
-        const captionText = ($('camCaptionInput')?.value || '').trim();
-        if ($('camCaptionInput')) $('camCaptionInput').value = '';
-        const snapCount = page.items.filter(i => i.type === 'snap').length;
-        const slots = [
-          { x: 6, y: 10, rot: -4 },
-          { x: 46, y: 14, rot: 5 },
-          { x: 10, y: 46, rot: 3 },
-          { x: 44, y: 48, rot: -5 },
-          { x: 26, y: 28, rot: -1 },
-          { x: 24, y: 58, rot: 4 }
-        ];
-        const slot = slots[snapCount % slots.length];
-        page.items.push({
-          id: 'st-' + Date.now(), type: 'snap', image: dataUrl,
-          shape: activeShape, frameColor: '#FFFFFF', filter: 'normal',
-          caption: captionText, showDate: true, date: formatDateLabel(new Date()),
-          x: slot.x + Math.round(-2 + Math.random() * 4),
-          y: slot.y + Math.round(-2 + Math.random() * 4),
-          width: 146, rotation: slot.rot, z: maxZ + 1
+      function addSnap(dataUrl, filterId = 'normal') {
+        const now = new Date();
+        const caption = ($('camCaptionInput').value || '').trim();
+        $('camCaptionInput').value = '';
+        snaps.push({
+          id: 'sn-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+          dateKey: getLocalDateKey(now),
+          timeLabel: formatTimeLabel(now),
+          image: dataUrl,
+          caption,
+          filter: filterId,
+          createdAt: Date.now()
         });
-        saveData();
-        showToast(`Saved to ${page.title} ✓`);
+        saveSnaps();
+        showToast('Logged to Today ✓');
+        if (currentTab === 'logbook') renderCalendar();
       }
 
-      /* SCRAPBOOK RENDERING & DRAG */
-      function findStickerSvg(id) {
-        for (const pack of Object.values(STICKER_PACKS)) {
-          const found = pack.find(s => s.id === id);
-          if (found) return found.svg;
-        }
-        return '';
-      }
-      function renderScrapbook() {
-        const page = getActivePage();
-        const layer = $('canvasItemsLayer');
-        layer.innerHTML = '';
-        $('emptyCanvasState').classList.toggle('hidden', page.items.length > 0);
-        page.items.forEach(item => {
-          const el = document.createElement('div');
-          el.className = `canvas-item ${item.id === selectedItemId ? 'selected' : ''}`;
-          el.style.left = `${item.x}%`; el.style.top = `${item.y}%`; el.style.zIndex = item.z || 1;
-          el.style.transform = `rotate(${item.rotation || 0}deg) scale(${item.type === 'snap' ? 1 : (item.scale || 1)})`;
+      /* LOGBOOK VERTICAL MONTH CALENDAR */
+      function renderCalendar() {
+        const monthNames = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+        $('calMonthLabel').textContent = `${monthNames[calMonth]} ${calYear}`;
 
-          if (item.type === 'snap') {
-            const col = FRAME_COLORS.find(c => c.hex === item.frameColor) || FRAME_COLORS[0];
-            const f = FILTERS.find(x => x.id === item.filter) || FILTERS[0];
-            const isBorderless = item.shape === 'none';
-            const borderlessOverlay = isBorderless && (item.caption || item.showDate)
-              ? `<div class="absolute inset-x-0 bottom-0 pt-6 pb-1.5 px-2 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none flex flex-col items-start text-white"><span class="text-[10px] font-sans font-semibold leading-tight truncate max-w-full drop-shadow">${item.caption || ''}</span>${item.showDate ? `<span class="text-[7px] font-mono uppercase opacity-80 leading-tight mt-0.5">${(item.date||'').split('•')[0]}</span>` : ''}</div>`
-              : '';
-            el.innerHTML = `<div class="snap-shadow"><div class="shape-${item.shape || 'stamp'} ${isBorderless ? 'relative' : ''}" style="background:${isBorderless ? 'transparent' : (item.frameColor || '#FFF')};width:${item.width || 146}px;color:${col.text}"><img src="${item.image}" draggable="false" class="w-full aspect-[3/4] object-cover pointer-events-none ${f.css}" />${borderlessOverlay}${!isBorderless && item.shape !== 'circle' ? `<div class="mt-1 px-0.5 flex justify-between text-[8px] font-mono uppercase opacity-85"><span class="truncate">${item.caption || ''}</span>${item.showDate ? `<span>${(item.date||'').split('•')[0]}</span>` : ''}</div>` : ''}</div></div><div class="selection-ring"></div>`;
-          } else if (item.type === 'sticker') {
-            el.innerHTML = `<div class="pointer-events-none sticker-diecut">${findStickerSvg(item.stickerId)}</div><div class="selection-ring"></div>`;
-          } else if (item.type === 'text') {
-            const fc = item.font === 'mono' ? 'font-mono text-xs' : item.font === 'serif' ? 'font-serif italic text-xl' : item.font === 'hand' ? 'font-hand text-2xl' : 'font-sans font-bold text-sm';
-            const bs = item.bg === 'white' ? 'background:#FFF;color:#111;padding:3px 10px;border-radius:999px;' : item.bg === 'black' ? 'background:#111;color:#FFF;padding:3px 10px;border-radius:999px;' : item.bg === 'tape' ? 'background:#F3E5AB;color:#2E2914;padding:3px 10px;border-radius:3px;' : `color:${item.color || '#111'};`;
-            el.innerHTML = `<div class="${fc} whitespace-nowrap pointer-events-none" style="${bs}">${item.text}</div><div class="selection-ring"></div>`;
+        const firstDay = new Date(calYear, calMonth, 1).getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        const todayKey = getLocalDateKey(new Date());
+
+        const monthPrefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-`;
+        const byDay = {};
+        let totalMonthSnaps = 0;
+        snaps.forEach(s => {
+          if (s.dateKey && s.dateKey.startsWith(monthPrefix)) {
+            if (!byDay[s.dateKey]) byDay[s.dateKey] = [];
+            byDay[s.dateKey].push(s);
+            totalMonthSnaps++;
           }
-
-          let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, drag = false;
-          let pinching = false, startDist = 0, startAngle = 0, startWidth = 146, startScale = 1, startRot = 0;
-
-          const getTouchMetrics = touches => {
-            const dx = touches[1].clientX - touches[0].clientX;
-            const dy = touches[1].clientY - touches[0].clientY;
-            return { dist: Math.hypot(dx, dy), angle: Math.atan2(dy, dx) * (180 / Math.PI) };
-          };
-
-          const down = e => {
-            e.stopPropagation();
-            if (e.touches && e.touches.length === 2) {
-              pinching = true; drag = false; moved = true;
-              const m = getTouchMetrics(e.touches);
-              startDist = m.dist || 1;
-              startAngle = m.angle;
-              startWidth = item.width || 146;
-              startScale = item.scale || 1;
-              startRot = item.rotation || 0;
-              return;
-            }
-            const r = $('scrapbookCanvas').getBoundingClientRect();
-            const p = e.touches ? e.touches[0] : e;
-            sx = p.clientX; sy = p.clientY; ox = (item.x/100)*r.width; oy = (item.y/100)*r.height;
-            moved = false; drag = true;
-          };
-          const move = e => {
-            if (pinching && e.touches && e.touches.length === 2) {
-              const m = getTouchMetrics(e.touches);
-              const ratio = m.dist / startDist;
-              const dAngle = m.angle - startAngle;
-              item.rotation = Math.round(startRot + dAngle);
-              if (item.type === 'snap') {
-                item.width = Math.round(Math.max(80, Math.min(280, startWidth * ratio)));
-                const inner = el.querySelector(`[class*="shape-"]`);
-                if (inner) inner.style.width = `${item.width}px`;
-              } else {
-                item.scale = Math.max(0.45, Math.min(3.0, +(startScale * ratio).toFixed(2)));
-              }
-              el.style.transform = `rotate(${item.rotation}deg) scale(${item.type === 'snap' ? 1 : item.scale})`;
-              if (e.cancelable) e.preventDefault();
-              return;
-            }
-            if (!drag) return;
-            const r = $('scrapbookCanvas').getBoundingClientRect();
-            const p = e.touches ? e.touches[0] : e;
-            const dx = p.clientX - sx, dy = p.clientY - sy;
-            if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-            item.x = Math.max(-10, Math.min(86, ((ox + dx)/r.width)*100));
-            item.y = Math.max(-6, Math.min(88, ((oy + dy)/r.height)*100));
-            el.style.left = `${item.x}%`; el.style.top = `${item.y}%`;
-            if (e.cancelable) e.preventDefault();
-          };
-          const up = e => {
-            if (pinching && (!e.touches || e.touches.length < 2)) {
-              pinching = false; saveData(); return;
-            }
-            if (!drag) return; drag = false;
-            if (moved) saveData(); else selectItem(item.id);
-          };
-          el.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
-          el.addEventListener('touchstart', down, { passive: true }); window.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', up);
-          layer.appendChild(el);
         });
-      }
+        $('monthStatsText').textContent = `${totalMonthSnaps} SNAP${totalMonthSnaps === 1 ? '' : 'S'} LOGGED`;
 
-      function selectItem(id) {
-        selectedItemId = id;
-        renderScrapbook();
-        const item = getActivePage().items.find(i => i.id === id);
-        if (!item) return;
-        if (item.type === 'snap') {
-          openSnapDrawer(item);
-        } else {
-          $('itemScaleSlider').value = item.scale || 1;
-          $('itemScaleLabel').textContent = `${(item.scale||1).toFixed(1)}×`;
-          $('itemTiltSlider').value = item.rotation || 0;
-          $('itemTiltLabel').textContent = `${item.rotation||0}°`;
-          $('btnEditTextItem').classList.toggle('hidden', item.type !== 'text');
-          openDrawer('itemDrawer');
+        const cells = [];
+        for (let i = 0; i < firstDay; i++) cells.push(`<div></div>`);
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = `${monthPrefix}${String(d).padStart(2, '0')}`;
+          const list = byDay[key] || [];
+          const latest = list.length ? list[list.length - 1] : null;
+          const isToday = key === todayKey;
+
+          if (latest) {
+            cells.push(`
+              <button data-day="${key}" class="relative flex flex-col items-center justify-center rounded-2xl neu-inset-sm p-1 active:scale-90 transition">
+                <span class="relative w-full aspect-square max-w-[44px] rounded-full overflow-hidden accent-ring">
+                  <img src="${latest.image}" alt="Day ${d}" class="w-full h-full object-cover" />
+                </span>
+                <span class="text-[8px] font-mono font-bold mt-0.5 leading-none ${isToday ? 'accent-text' : 'opacity-70'}">${d}</span>
+                ${list.length > 1 ? `<span class="absolute top-0.5 right-0.5 min-w-[14px] h-[14px] px-1 rounded-full accent-bg text-[7px] font-mono font-bold flex items-center justify-center">${list.length}</span>` : ''}
+              </button>
+            `);
+          } else {
+            cells.push(`
+              <div class="flex flex-col items-center justify-center rounded-2xl ${isToday ? 'neu-raised-sm' : 'opacity-35'}">
+                <span class="text-[10px] font-mono font-bold ${isToday ? 'accent-text' : ''}">${d}</span>
+              </div>
+            `);
+          }
         }
-      }
-
-      function openSnapDrawer(item) {
-        $('drawerShapePicker').innerHTML = SHAPES.map(s => `<button data-s="${s.id}" class="px-3 py-1.5 rounded-full text-[10px] font-mono shrink-0 border ${item.shape===s.id?'bg-[#111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111] border-transparent':'border-current/15 opacity-75'}">${s.label}</button>`).join('');
-        $('drawerShapePicker').querySelectorAll('button').forEach(b => b.onclick = () => { item.shape = b.dataset.s; saveData(); renderScrapbook(); openSnapDrawer(item); });
-
-        $('drawerColorPicker').innerHTML = FRAME_COLORS.map(c => `<button data-h="${c.hex}" class="w-7 h-7 rounded-full shrink-0 border-2 ${item.frameColor===c.hex?'border-accent scale-110':'border-black/15'}" style="background:${c.hex}"></button>`).join('');
-        $('drawerColorPicker').querySelectorAll('button').forEach(b => b.onclick = () => { item.frameColor = b.dataset.h; saveData(); renderScrapbook(); openSnapDrawer(item); });
-
-        $('drawerFilterPicker').innerHTML = FILTERS.map(f => `<button data-f="${f.id}" class="px-3 py-1.5 rounded-full text-[10px] font-mono shrink-0 border ${item.filter===f.id?'bg-[#111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111] border-transparent':'border-current/15 opacity-75'}">${f.label}</button>`).join('');
-        $('drawerFilterPicker').querySelectorAll('button').forEach(b => b.onclick = () => { item.filter = b.dataset.f; saveData(); renderScrapbook(); openSnapDrawer(item); });
-
-        $('snapSizeSlider').value = item.width || 146; $('snapSizeLabel').textContent = item.width || 146;
-        $('snapTiltSlider').value = item.rotation || 0; $('snapTiltLabel').textContent = `${item.rotation||0}°`;
-        $('snapCaptionInput').value = item.caption || '';
-        $('snapShowDateToggle').checked = item.showDate !== false;
-        openDrawer('snapDrawer');
-      }
-
-      /* STICKERS */
-      function renderStickerDrawer() {
-        $('stickerPackTabs').innerHTML = Object.keys(STICKER_PACKS).map(name => `<button data-p="${name}" class="px-3 py-1 rounded-full text-[10px] font-mono uppercase shrink-0 border ${activeStickerPack===name?'bg-[#111] dark:bg-[#F5F5F7] text-[#F5F5F7] dark:text-[#111] border-transparent':'border-current/15 opacity-70'}">${name}</button>`).join('');
-        $('stickerPackTabs').querySelectorAll('button').forEach(b => b.onclick = () => { activeStickerPack = b.dataset.p; renderStickerDrawer(); });
-        $('stickerGrid').innerHTML = STICKER_PACKS[activeStickerPack].map(s => `<button data-id="${s.id}" class="aspect-square rounded-2xl border border-current/10 bg-black/5 dark:bg-white/5 flex items-center justify-center p-2 active:scale-90 transition">${s.svg}</button>`).join('');
-        $('stickerGrid').querySelectorAll('button').forEach(b => b.onclick = () => {
-          const page = getActivePage();
-          page.items.push({ id: 'stk-' + Date.now(), type: 'sticker', stickerId: b.dataset.id, x: 34, y: 36, scale: 1, rotation: Math.round(-8 + Math.random()*16), z: page.items.length + 1 });
-          saveData(); closeAllDrawers(); renderScrapbook(); showToast('Sticker added');
+        $('calendarGrid').innerHTML = cells.join('');
+        $('calendarGrid').querySelectorAll('[data-day]').forEach(btn => {
+          btn.onclick = () => openDayViewer(btn.dataset.day);
         });
       }
 
-      /* TEXT MODAL */
-      function openTextModal(existing = null) {
-        closeAllDrawers();
-        editingTextItemId = existing ? existing.id : null;
-        $('textModalTitle').textContent = existing ? 'Edit Text' : 'Add Text';
-        $('textInputField').value = existing ? existing.text : '';
-        textModalFont = existing ? existing.font : 'sans';
-        textModalBg = existing ? existing.bg : 'none';
-        textModalColor = existing ? existing.color : (document.documentElement.classList.contains('dark') ? '#F5F5F7' : '#111111');
-        $('textColorPicker').innerHTML = TEXT_COLORS.map(c => `<button data-c="${c}" class="w-7 h-7 rounded-full border-2" style="background:${c};border-color:${textModalColor===c?'#D92D20':'rgba(128,128,128,0.3)'}"></button>`).join('');
-        $('textColorPicker').querySelectorAll('button').forEach(b => b.onclick = () => {
-          textModalColor = b.dataset.c;
-          $('textColorPicker').querySelectorAll('button').forEach(x => x.style.borderColor = x.dataset.c === textModalColor ? '#D92D20' : 'rgba(128,128,128,0.3)');
-        });
-        $('textModal').classList.add('is-open');
+      /* DAY INSPECTOR + BOUNDED SEMICIRCULAR GEAR SCROLLER */
+      function openDayViewer(dateKey) {
+        viewerSnaps = snaps.filter(s => s.dateKey === dateKey);
+        if (!viewerSnaps.length) return;
+        viewerDateKey = dateKey;
+        activeViewerIndex = viewerSnaps.length - 1; // latest snap
+        gearPos = activeViewerIndex;
+        gearTarget = activeViewerIndex;
+
+        $('viewerDateTitle').textContent = formatPrettyDateKey(dateKey);
+        $('dayViewer').classList.add('is-open');
+
+        // Trigger circle -> square enlarge animation
+        const shell = $('viewerCardShell');
+        shell.classList.remove('enlarge-enter');
+        void shell.offsetWidth;
+        shell.classList.add('enlarge-enter');
+
+        syncViewerMainSnap();
+        resizeGearCanvas();
+        renderGearCanvas();
+        renderGearThumbs();
+      }
+      function closeDayViewer() {
+        $('dayViewer').classList.remove('is-open');
+        if (gearRaf) { cancelAnimationFrame(gearRaf); gearRaf = null; }
+        renderCalendar();
+      }
+      function syncViewerMainSnap() {
+        const s = viewerSnaps[activeViewerIndex];
+        if (!s) return;
+        const f = FILTERS.find(x => x.id === s.filter) || FILTERS[0];
+        $('viewerMainImg').src = s.image;
+        $('viewerMainImg').className = `w-full h-full object-cover transition-all duration-200 ${f.css}`;
+        $('viewerCaptionText').textContent = s.caption || '';
+        $('viewerTimeText').textContent = s.timeLabel || formatPrettyDateKey(s.dateKey);
+        $('viewerCaptionInput').value = s.caption || '';
+        $('viewerCountText').textContent = `${activeViewerIndex + 1} / ${viewerSnaps.length} SNAP${viewerSnaps.length === 1 ? '' : 'S'}`;
       }
 
-      /* ARCHIVE */
-      function renderArchive() {
-        $('archiveGrid').innerHTML = appData.pages.map(p => {
-          const snaps = p.items.filter(i => i.type === 'snap');
-          const preview = snaps[0]?.image;
+      function resizeGearCanvas() {
+        const c = $('gearCanvas');
+        if (!c) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r = c.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
+      }
+      function getGearMetrics() {
+        const stage = $('gearStage');
+        const w = stage.clientWidth || 360;
+        const h = stage.clientHeight || 224;
+        return { w, h, cx: w / 2, cy: h + 28, gearR: Math.min(w * 0.34, 128), thumbR: Math.min(w * 0.44, 172), stepDeg: 32 };
+      }
+      function renderGearCanvas() {
+        const c = $('gearCanvas');
+        if (!c || !c.width || !c.height) return;
+        const dpr = c.width / (c.clientWidth || 1);
+        const { w, h, cx, cy, gearR, stepDeg } = getGearMetrics();
+        const ctx = c.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const isDark = document.documentElement.classList.contains('dark');
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#FF6B2B';
+        const rotRad = (-gearPos * stepDeg * Math.PI) / 180;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rotRad);
+
+        // 3D Gear Teeth
+        const teeth = 18;
+        const outerR = gearR + 18;
+        const innerR = gearR - 2;
+        ctx.beginPath();
+        for (let i = 0; i < teeth; i++) {
+          const a0 = (i / teeth) * Math.PI * 2;
+          const a1 = a0 + 0.08;
+          const a2 = a0 + 0.16;
+          const a3 = a0 + 0.24;
+          if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+          else ctx.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+          ctx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+          ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+          ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
+        }
+        ctx.closePath();
+
+        const gearGrad = ctx.createRadialGradient(-gearR * 0.2, -gearR * 0.4, 16, 0, 0, outerR);
+        if (isDark) {
+          gearGrad.addColorStop(0, '#363C47');
+          gearGrad.addColorStop(0.55, '#20242B');
+          gearGrad.addColorStop(1, '#12151A');
+        } else {
+          gearGrad.addColorStop(0, '#FFFFFF');
+          gearGrad.addColorStop(0.55, '#DCE0E6');
+          gearGrad.addColorStop(1, '#B8BFC9');
+        }
+        ctx.fillStyle = gearGrad;
+        ctx.shadowColor = isDark ? 'rgba(0,0,0,0.72)' : 'rgba(130,138,152,0.55)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = -4;
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+
+        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Inner machined track ring
+        ctx.beginPath();
+        ctx.arc(0, 0, gearR * 0.72, 0, Math.PI * 2);
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Hub screws
+        for (let i = 0; i < 6; i++) {
+          const sa = (i / 6) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(Math.cos(sa) * gearR * 0.52, Math.sin(sa) * gearR * 0.52, 4, 0, Math.PI * 2);
+          ctx.fillStyle = isDark ? '#14171C' : '#C2C8D1';
+          ctx.fill();
+        }
+
+        // Center hub cutout
+        ctx.beginPath();
+        ctx.arc(0, 0, gearR * 0.34, 0, Math.PI * 2);
+        ctx.fillStyle = isDark ? '#14171C' : '#E6E8EC';
+        ctx.fill();
+        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.7)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.restore();
+        ctx.restore();
+      }
+      function renderGearThumbs() {
+        const layer = $('gearThumbsLayer');
+        const { cx, cy, thumbR, stepDeg } = getGearMetrics();
+        const maxIdx = viewerSnaps.length - 1;
+        layer.innerHTML = viewerSnaps.map((s, idx) => {
+          const offset = idx - gearPos;
+          const deg = -90 + offset * stepDeg;
+          const rad = (deg * Math.PI) / 180;
+          const x = cx + Math.cos(rad) * thumbR;
+          const y = cy + Math.sin(rad) * thumbR;
+          const dist = Math.abs(offset);
+          const isActive = Math.round(gearPos) === idx;
+          const size = isActive ? 54 : Math.max(34, 46 - dist * 5);
+          const opacity = dist > 2.6 ? 0 : Math.max(0.25, 1 - dist * 0.28);
           return `
-            <div data-pid="${p.id}" class="rounded-2xl glass overflow-hidden cursor-pointer active:scale-[0.98] transition ${p.id===appData.activePageId?'ring-2 ring-white/70':''}">
-              <div class="aspect-[3/4] dot-paper relative flex items-center justify-center p-2">
-                ${preview ? `<img src="${preview}" class="w-4/5 h-4/5 object-cover rounded-lg shadow-md rotate-[-3deg]" />` : `<span class="font-mono text-[10px] opacity-40 uppercase">Empty</span>`}
-                <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-white text-[9px] font-mono">${snaps.length}</span>
-                <div class="absolute top-2 right-2 flex items-center gap-1.5">
-                  <button data-edit="${p.id}" aria-label="Edit page" title="Edit page" class="w-7 h-7 rounded-full glass flex items-center justify-center text-current hover:scale-105 active:scale-90 transition">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 20h9"></path>
-                      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
-                    </svg>
-                  </button>
-                  <button data-del="${p.id}" aria-label="Delete page" title="Delete page" class="w-7 h-7 rounded-full glass flex items-center justify-center text-red-400 hover:scale-105 active:scale-90 transition">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="3 6 5 6 21 6"></polyline>
-                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                      <path d="M10 11v6M14 11v6"></path>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-              <div class="p-2.5 flex items-center justify-between gap-1">
-                <div class="min-w-0">
-                  <p class="text-xs font-bold truncate">${p.title}</p>
-                  <p class="text-[9px] font-mono opacity-55 uppercase truncate">${p.dateKey || ''} • ${p.subtitle || 'SCRAPBOOK'}</p>
-                </div>
-              </div>
+            <div data-gi="${idx}" style="position:absolute;left:${x}px;top:${y}px;width:${size}px;height:${size}px;transform:translate(-50%,-50%);opacity:${opacity};pointer-events:auto;cursor:pointer;"
+              class="rounded-full overflow-hidden transition-[box-shadow] duration-150 ${isActive ? 'accent-ring' : 'border border-white/25'} shadow-lg">
+              <img src="${s.image}" class="w-full h-full object-cover pointer-events-none" />
             </div>
           `;
         }).join('');
-        $('archiveGrid').querySelectorAll('[data-pid]').forEach(card => card.onclick = () => {
-          appData.activePageId = card.dataset.pid; saveData(); switchTab('scrapbook');
-        });
-        $('archiveGrid').querySelectorAll('[data-edit]').forEach(btn => btn.onclick = e => {
-          e.stopPropagation();
-          const p = appData.pages.find(x => x.id === btn.dataset.edit);
-          if (!p) return;
-          editingPageId = p.id;
-          $('editPageTitleInput').value = p.title || '';
-          $('editPageDateInput').value = p.dateKey || getLocalDateKey(new Date());
-          $('editPageSubtitleInput').value = p.subtitle || '';
-          $('editPageModal').classList.add('is-open');
-        });
-        $('archiveGrid').querySelectorAll('[data-del]').forEach(btn => btn.onclick = e => {
-          e.stopPropagation();
-          if (appData.pages.length <= 1) {
-            appData.pages[0].items = [];
-            saveData(); renderArchive(); showToast('Page cleared');
-            return;
-          }
-          appData.pages = appData.pages.filter(p => p.id !== btn.dataset.del);
-          if (appData.activePageId === btn.dataset.del) appData.activePageId = appData.pages[0].id;
-          saveData(); renderArchive(); showToast('Page deleted');
+        layer.querySelectorAll('[data-gi]').forEach(el => {
+          el.onclick = () => {
+            const target = Math.max(0, Math.min(maxIdx, Number(el.dataset.gi)));
+            gearTarget = target;
+            ensureGearLoop();
+          };
         });
       }
+      function ensureGearLoop() {
+        if (gearRaf) return;
+        const step = () => {
+          const maxIdx = Math.max(0, viewerSnaps.length - 1);
+          gearTarget = Math.max(0, Math.min(maxIdx, gearTarget));
+          const diff = gearTarget - gearPos;
+          if (!gearDragging && Math.abs(diff) > 0.005) {
+            gearPos += diff * 0.22;
+            const nearest = Math.round(gearPos);
+            if (nearest !== activeViewerIndex && nearest >= 0 && nearest <= maxIdx) {
+              activeViewerIndex = nearest;
+              if (navigator.vibrate) navigator.vibrate(6);
+              syncViewerMainSnap();
+            }
+            renderGearCanvas();
+            renderGearThumbs();
+            gearRaf = requestAnimationFrame(step);
+          } else if (!gearDragging) {
+            gearPos = gearTarget;
+            activeViewerIndex = Math.round(gearPos);
+            syncViewerMainSnap();
+            renderGearCanvas();
+            renderGearThumbs();
+            gearRaf = null;
+          } else {
+            renderGearCanvas();
+            renderGearThumbs();
+            gearRaf = requestAnimationFrame(step);
+          }
+        };
+        gearRaf = requestAnimationFrame(step);
+      }
+      function initGearScroller() {
+        const stage = $('gearStage');
+        let startX = 0, startPos = 0;
+        const down = e => {
+          if (viewerSnaps.length <= 1) return;
+          gearDragging = true;
+          startX = e.touches ? e.touches[0].clientX : e.clientX;
+          startPos = gearPos;
+          ensureGearLoop();
+        };
+        const move = e => {
+          if (!gearDragging) return;
+          const x = e.touches ? e.touches[0].clientX : e.clientX;
+          const dx = x - startX;
+          const maxIdx = Math.max(0, viewerSnaps.length - 1);
+          // Bounded scroll (strictly clamped to 0..maxIdx)
+          gearPos = Math.max(0, Math.min(maxIdx, startPos - dx / 76));
+          const nearest = Math.round(gearPos);
+          if (nearest !== activeViewerIndex) {
+            activeViewerIndex = nearest;
+            if (navigator.vibrate) navigator.vibrate(6);
+            syncViewerMainSnap();
+          }
+          if (e.cancelable) e.preventDefault();
+        };
+        const up = () => {
+          if (!gearDragging) return;
+          gearDragging = false;
+          gearTarget = Math.round(gearPos);
+          ensureGearLoop();
+        };
+        const wheel = e => {
+          if (viewerSnaps.length <= 1) return;
+          e.preventDefault();
+          const maxIdx = Math.max(0, viewerSnaps.length - 1);
+          gearTarget = Math.max(0, Math.min(maxIdx, Math.round(gearTarget + Math.sign(e.deltaY || e.deltaX))));
+          ensureGearLoop();
+        };
+        stage.addEventListener('mousedown', down);
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', up);
+        stage.addEventListener('touchstart', down, { passive: true });
+        window.addEventListener('touchmove', move, { passive: false });
+        window.addEventListener('touchend', up);
+        stage.addEventListener('wheel', wheel, { passive: false });
+      }
 
-      /* PNG EXPORT */
+      /* EXPORT SINGLE SNAP PNG */
       function loadImg(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; }); }
-      async function exportScrapbookPNG() {
-        const page = getActivePage(), W = 1080, H = 1440, dark = document.documentElement.classList.contains('dark');
-        const c = document.createElement('canvas'); c.width = W; c.height = H;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = dark ? '#0D0D0F' : '#F4F3EF'; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = dark ? '#2A2A30' : '#C8C4BA';
-        for (let x = 28; x < W; x += 36) for (let y = 28; y < H; y += 36) { ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI*2); ctx.fill(); }
-        ctx.fillStyle = dark ? '#F5F5F7' : '#111111'; ctx.font = 'bold 28px "Space Mono", monospace';
-        ctx.fillText(`STAMPBOOK • ${page.title.toUpperCase()}`, 48, 72);
-        const sorted = [...page.items].sort((a,b) => (a.z||1) - (b.z||1));
-        for (const item of sorted) {
-          const cx = (item.x/100)*(W-220)+170, cy = (item.y/100)*(H-300)+230;
-          ctx.save(); ctx.translate(cx, cy); ctx.rotate(((item.rotation||0)*Math.PI)/180);
-          if (item.type === 'snap') {
-            const img = await loadImg(item.image);
-            const sw = (item.width||146)*2.1, sh = item.shape === 'circle' ? sw : sw*1.32;
-            if (item.shape === 'none') {
-              ctx.filter = (FILTERS.find(f=>f.id===item.filter)||FILTERS[0]).canvas;
-              ctx.drawImage(img,-sw/2,-sh/2,sw,sh);
-              ctx.filter = 'none';
-              if (item.caption || item.showDate) {
-                const grad = ctx.createLinearGradient(0, sh/2 - 90, 0, sh/2);
-                grad.addColorStop(0, 'rgba(0,0,0,0)');
-                grad.addColorStop(1, 'rgba(0,0,0,0.75)');
-                ctx.fillStyle = grad;
-                ctx.fillRect(-sw/2, sh/2 - 90, sw, 90);
-                ctx.fillStyle = '#FFFFFF';
-                ctx.textAlign = 'left';
-                if (item.caption) {
-                  ctx.font = 'bold 20px "Inter", sans-serif';
-                  ctx.fillText(item.caption, -sw/2 + 16, sh/2 - (item.showDate ? 34 : 18));
-                }
-                if (item.showDate) {
-                  ctx.font = '14px "Space Mono", monospace';
-                  ctx.fillStyle = 'rgba(255,255,255,0.85)';
-                  ctx.fillText((item.date||'').split('•')[0].trim(), -sw/2 + 16, sh/2 - 14);
-                }
-              }
-            } else if (item.shape === 'circle') {
-              ctx.fillStyle = item.frameColor || '#FFF';
-              ctx.beginPath(); ctx.arc(0,0,sw/2,0,Math.PI*2); ctx.fill();
-              ctx.beginPath(); ctx.arc(0,0,sw/2-14,0,Math.PI*2); ctx.clip();
-              ctx.drawImage(img,-sw/2+14,-sw/2+14,sw-28,sw-28);
-            } else {
-              ctx.fillStyle = item.frameColor || '#FFF';
-              ctx.fillRect(-sw/2,-sh/2,sw,sh);
-              ctx.filter = (FILTERS.find(f=>f.id===item.filter)||FILTERS[0]).canvas;
-              ctx.drawImage(img,-sw/2+16,-sh/2+16,sw-32,sh-64);
-              ctx.filter = 'none';
-            }
-          } else if (item.type === 'text') {
-            ctx.scale((item.scale||1)*2, (item.scale||1)*2);
-            ctx.font = item.font==='mono'?'bold 16px "Space Mono"':item.font==='serif'?'italic 24px "Instrument Serif"':item.font==='hand'?'bold 28px "Caveat"':'bold 18px "Inter"';
-            ctx.textAlign = 'center'; ctx.fillStyle = item.color || '#111'; ctx.fillText(item.text, 0, 6);
-          } else if (item.type === 'sticker') {
-            const raw = findStickerSvg(item.stickerId);
-            if (raw) {
-              const url = URL.createObjectURL(new Blob([raw], { type: 'image/svg+xml' }));
-              try { const s = await loadImg(url); const sc = (item.scale||1)*2; ctx.drawImage(s, -s.width*sc/2, -s.height*sc/2, s.width*sc, s.height*sc); }
-              finally { URL.revokeObjectURL(url); }
-            }
-          }
-          ctx.restore();
-        }
-        const a = document.createElement('a'); a.download = `stampbook-${page.dateKey}.png`; a.href = c.toDataURL('image/png'); a.click();
-        showToast('Exported PNG ✓');
-      }
-
-      /* EXPORT INDIVIDUAL SNAP */
-      async function exportSingleSnapPNG(item) {
-        if (!item || item.type !== 'snap') return;
+      async function exportCurrentSnapPNG() {
+        const item = viewerSnaps[activeViewerIndex];
+        if (!item) return;
         const img = await loadImg(item.image);
-        const pad = item.shape === 'none' ? 0 : 28;
-        const bottomPad = item.shape === 'polaroid' ? 92 : (item.shape === 'none' ? 0 : 48);
-        const iw = img.naturalWidth || 720;
-        const ih = img.naturalHeight || 960;
-        const c = document.createElement('canvas');
-        const size = Math.max(iw, ih);
-        if (item.shape === 'circle') {
-          c.width = size + pad * 2;
-          c.height = size + pad * 2;
-        } else {
-          c.width = iw + pad * 2;
-          c.height = ih + pad + bottomPad;
-        }
+        const iw = img.naturalWidth || 720, ih = img.naturalHeight || 960;
+        const c = document.createElement('canvas'); c.width = iw; c.height = ih;
         const ctx = c.getContext('2d');
-        const filterCss = (FILTERS.find(f => f.id === item.filter) || FILTERS[0]).canvas;
-
-        if (item.shape === 'none') {
-          ctx.filter = filterCss;
-          ctx.drawImage(img, 0, 0, iw, ih);
-          ctx.filter = 'none';
-          if (item.caption || item.showDate) {
-            const gh = Math.max(96, ih * 0.16);
-            const grad = ctx.createLinearGradient(0, ih - gh, 0, ih);
-            grad.addColorStop(0, 'rgba(0,0,0,0)');
-            grad.addColorStop(1, 'rgba(0,0,0,0.75)');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, ih - gh, iw, gh);
-            ctx.fillStyle = '#FFFFFF';
-            ctx.textAlign = 'left';
-            const fontSize = Math.max(20, Math.round(iw * 0.042));
-            if (item.caption) {
-              ctx.font = `bold ${fontSize}px "Inter", sans-serif`;
-              ctx.fillText(item.caption, Math.round(iw * 0.04), ih - (item.showDate ? fontSize * 1.45 : fontSize * 0.7));
-            }
-            if (item.showDate) {
-              ctx.font = `${Math.max(14, Math.round(iw * 0.028))}px "Space Mono", monospace`;
-              ctx.fillStyle = 'rgba(255,255,255,0.85)';
-              ctx.fillText((item.date || '').split('•')[0].trim(), Math.round(iw * 0.04), ih - Math.round(fontSize * 0.6));
-            }
-          }
-        } else if (item.shape === 'circle') {
-          ctx.fillStyle = item.frameColor || '#FFFFFF';
-          ctx.beginPath();
-          ctx.arc(c.width / 2, c.height / 2, c.width / 2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(c.width / 2, c.height / 2, size / 2, 0, Math.PI * 2);
-          ctx.clip();
-          ctx.filter = filterCss;
-          const sx = (iw - Math.min(iw, ih)) / 2;
-          const sy = (ih - Math.min(iw, ih)) / 2;
-          const sMin = Math.min(iw, ih);
-          ctx.drawImage(img, sx, sy, sMin, sMin, pad, pad, size, size);
-          ctx.restore();
-        } else {
-          ctx.fillStyle = item.frameColor || '#FFFFFF';
-          ctx.fillRect(0, 0, c.width, c.height);
-          ctx.filter = filterCss;
-          ctx.drawImage(img, pad, pad, iw, ih);
-          ctx.filter = 'none';
-          const col = FRAME_COLORS.find(fc => fc.hex === item.frameColor) || FRAME_COLORS[0];
-          ctx.fillStyle = col.text;
-          const metaSize = Math.max(16, Math.round(iw * 0.032));
-          ctx.font = `bold ${metaSize}px "Space Mono", monospace`;
-          const textY = c.height - Math.round(bottomPad * 0.36);
+        ctx.filter = (FILTERS.find(f => f.id === item.filter) || FILTERS[0]).canvas;
+        ctx.drawImage(img, 0, 0, iw, ih);
+        ctx.filter = 'none';
+        if (item.caption || item.timeLabel) {
+          const gh = Math.max(100, ih * 0.16);
+          const grad = ctx.createLinearGradient(0, ih - gh, 0, ih);
+          grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,0.78)');
+          ctx.fillStyle = grad; ctx.fillRect(0, ih - gh, iw, gh);
+          ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'left';
+          const fs = Math.max(20, Math.round(iw * 0.042));
           if (item.caption) {
-            ctx.textAlign = 'left';
-            ctx.fillText(item.caption.toUpperCase(), pad + 4, textY);
+            ctx.font = `bold ${fs}px "Inter", sans-serif`;
+            ctx.fillText(item.caption, Math.round(iw * 0.04), ih - Math.round(fs * 1.4));
           }
-          if (item.showDate) {
-            ctx.textAlign = 'right';
-            ctx.fillText((item.date || '').split('•')[0].trim(), c.width - pad - 4, textY);
-          }
+          ctx.font = `${Math.max(14, Math.round(iw * 0.026))}px "Space Mono", monospace`;
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx.fillText(item.timeLabel || item.dateKey, Math.round(iw * 0.04), ih - Math.round(fs * 0.55));
         }
-
         const dataUrl = c.toDataURL('image/png');
-        const fname = `stamp-${item.id}.png`;
-        const a = document.createElement('a');
-        a.download = fname;
-        a.href = dataUrl;
-        a.click();
-
+        const fname = `stampbook-${item.dateKey}-${activeViewerIndex + 1}.png`;
+        const a = document.createElement('a'); a.download = fname; a.href = dataUrl; a.click();
         $('exportPreviewImg').src = dataUrl;
         $('btnDownloadExport').href = dataUrl;
         $('btnDownloadExport').download = fname;
         $('exportModal').classList.add('is-open');
-        showToast('Saved snap PNG ✓');
+        showToast('Exported PNG ✓');
       }
 
-      /* INIT ALL LISTENERS ON DOMContentLoaded */
+      /* INIT */
       document.addEventListener('DOMContentLoaded', () => {
-        initTheme();
-        loadData();
-        buildCameraPopovers();
-        renderVfShapeOverlay();
+        applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+        applyAccent(localStorage.getItem(ACCENT_KEY) || 'orange');
+        loadSnaps();
         initRoller();
+        initFilterGear();
+        initGearScroller();
         initCamera();
 
-        $('liveTimestamp').textContent = formatDateLabel();
-        setInterval(() => { $('liveTimestamp').textContent = formatDateLabel(); }, 15000);
+        $('liveTimestamp').textContent = formatTimeLabel();
+        setInterval(() => { $('liveTimestamp').textContent = formatTimeLabel(); }, 15000);
 
-        $('headerPagePill').onclick = () => switchTab('archive');
-        $('btnTheme').onclick = () => {
-          const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
-          applyTheme(next); localStorage.setItem(THEME_KEY, next); render3DRoller();
-        };
+        $('btnTheme').onclick = () => applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+        $('btnPalette').onclick = () => { renderAccentSwatches(); $('paletteModal').classList.add('is-open'); };
+        $('btnClosePalette').onclick = () => $('paletteModal').classList.remove('is-open');
+
         $('btnFlip').onclick = () => { facingMode = facingMode === 'environment' ? 'user' : 'environment'; if (!isDemoMode) initCamera(); };
-        $('btnFlash').onclick = () => {
-          flashOn = !flashOn;
-          $('btnFlash').classList.toggle('text-amber-400', flashOn);
-        };
 
-        $('dotFilter').onclick = e => { e.stopPropagation(); togglePopover('popFilter', 'dotFilter'); };
-        $('dotShape').onclick = e => { e.stopPropagation(); togglePopover('popShape', 'dotShape'); };
-        $('vfTapArea').addEventListener('click', e => {
-          if (!e.target.closest('.vf-popover') && !e.target.closest('#camCaptionInput')) closeAllPopovers();
-        });
-
-        /* Viewfinder gestures: swipe left/right = change filter, tap = cycle border shape */
-        let vfStartX = 0, vfStartY = 0;
-        const vfCard = $('vfCard');
-        vfCard.addEventListener('touchstart', e => {
-          if (e.target.closest('#rollerDial')) return;
-          vfStartX = e.touches[0].clientX;
-          vfStartY = e.touches[0].clientY;
-        }, { passive: true });
-        vfCard.addEventListener('touchend', e => {
-          if (e.target.closest('#rollerDial')) return;
-          const dx = e.changedTouches[0].clientX - vfStartX;
-          const dy = e.changedTouches[0].clientY - vfStartY;
+        // Swipe left/right on viewfinder to switch filters
+        let vfX = 0, vfY = 0;
+        $('vfCard').addEventListener('touchstart', e => { vfX = e.touches[0].clientX; vfY = e.touches[0].clientY; }, { passive: true });
+        $('vfCard').addEventListener('touchend', e => {
+          const dx = e.changedTouches[0].clientX - vfX;
+          const dy = e.changedTouches[0].clientY - vfY;
           if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
-            cycleFilter(dx < 0 ? 1 : -1);
-          } else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
-            cycleShape();
+            const idx = FILTERS.findIndex(f => f.id === activeFilter);
+            const next = FILTERS[(idx + (dx < 0 ? 1 : -1) + FILTERS.length) % FILTERS.length];
+            applyActiveFilter(next.id);
+            showToast(`Filter: ${next.label}`);
           }
         }, { passive: true });
-        vfCard.addEventListener('click', e => {
-          if (e.target.closest('#rollerDial') || e.pointerType === 'touch') return;
-          cycleShape();
-        });
 
         $('btnShutter').onclick = captureSnap;
-        $('nativeCamInput').onchange = e => {
-          const file = e.target.files[0]; if (!file) return;
-          const rd = new FileReader();
-          rd.onload = ev => addSnapToActivePage(ev.target.result);
-          rd.readAsDataURL(file);
-        };
-
-        $('navSnap').onclick = () => switchTab('snap');
-        $('navScrapbook').onclick = () => switchTab('scrapbook');
-        $('navArchive').onclick = () => switchTab('archive');
-
-        $('sheetBackdrop').onclick = closeAllDrawers;
-        document.querySelectorAll('[data-close-drawers]').forEach(b => b.onclick = closeAllDrawers);
-
-        /* Scrapbook FAB */
-        $('fabMain').onclick = e => {
-          e.stopPropagation();
-          const open = $('fabMenu').classList.toggle('is-open');
-          $('fabPlusIcon').style.transform = open ? 'rotate(45deg)' : 'rotate(0deg)';
-        };
-        $('fabStickers').onclick = () => { $('fabMenu').classList.remove('is-open'); $('fabPlusIcon').style.transform = 'rotate(0deg)'; renderStickerDrawer(); openDrawer('stickerDrawer'); };
-        $('galleryImportInput').onchange = e => {
+        const handleFileImport = e => {
           const files = Array.from(e.target.files || []);
           if (!files.length) return;
-          $('fabMenu').classList.remove('is-open');
-          $('fabPlusIcon').style.transform = 'rotate(0deg)';
           files.forEach(file => {
             const rd = new FileReader();
-            rd.onload = ev => {
-              addSnapToActivePage(ev.target.result);
-              renderScrapbook();
-            };
+            rd.onload = ev => addSnap(ev.target.result, activeFilter);
             rd.readAsDataURL(file);
           });
           e.target.value = '';
-          showToast(`Imported ${files.length} photo${files.length > 1 ? 's' : ''}`);
         };
-        $('fabText').onclick = () => { $('fabMenu').classList.remove('is-open'); $('fabPlusIcon').style.transform = 'rotate(0deg)'; openTextModal(); };
-        $('fabShuffle').onclick = () => {
-          const p = getActivePage();
-          const snaps = p.items.filter(i => i.type === 'snap');
-          const extras = p.items.filter(i => i.type !== 'snap');
-          const curated = [
-            { x: 6, y: 11, rot: -4 },
-            { x: 46, y: 13, rot: 4 },
-            { x: 8, y: 46, rot: 3 },
-            { x: 45, y: 49, rot: -4 },
-            { x: 26, y: 28, rot: 0 },
-            { x: 25, y: 60, rot: 2 }
-          ];
-          snaps.forEach((it, i) => {
-            const slot = curated[i % curated.length];
-            it.x = slot.x;
-            it.y = slot.y;
-            it.rotation = slot.rot;
-            it.z = i + 1;
-          });
-          extras.forEach((it, i) => {
-            it.x = 14 + ((i * 31) % 62);
-            it.y = 18 + ((i * 27) % 58);
-            it.rotation = Math.round(-8 + Math.random() * 16);
-            it.z = snaps.length + i + 1;
-          });
-          saveData(); renderScrapbook(); showToast('Arranged nicely');
+        $('nativeCamInput').onchange = handleFileImport;
+        $('galleryImportInput').onchange = handleFileImport;
+
+        $('navSnap').onclick = () => switchTab('snap');
+        $('navLogbook').onclick = () => switchTab('logbook');
+
+        $('btnPrevMonth').onclick = () => {
+          calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; }
+          renderCalendar();
         };
-        $('fabExport').onclick = () => { $('fabMenu').classList.remove('is-open'); $('fabPlusIcon').style.transform = 'rotate(0deg)'; exportScrapbookPNG(); };
-        $('fabDeletePage').onclick = () => {
-          $('fabMenu').classList.remove('is-open'); $('fabPlusIcon').style.transform = 'rotate(0deg)';
-          if (appData.pages.length <= 1) {
-            const p = getActivePage();
-            p.items = [];
-            saveData(); renderScrapbook(); showToast('Page cleared');
-            return;
-          }
-          const delId = appData.activePageId;
-          appData.pages = appData.pages.filter(p => p.id !== delId);
-          appData.activePageId = appData.pages[0].id;
-          selectedItemId = null; closeAllDrawers(); saveData(); renderScrapbook(); showToast('Page deleted');
+        $('btnNextMonth').onclick = () => {
+          calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
+          renderCalendar();
         };
 
-        $('scrapbookCanvas').onclick = e => {
-          if (e.target.id === 'scrapbookCanvas' || e.target.id === 'canvasItemsLayer') {
-            selectedItemId = null; closeAllDrawers(); renderScrapbook();
-            $('fabMenu').classList.remove('is-open'); $('fabPlusIcon').style.transform = 'rotate(0deg)';
-          }
+        $('btnCloseDayViewer').onclick = closeDayViewer;
+        $('btnViewerSave').onclick = exportCurrentSnapPNG;
+        $('btnViewerCaptionSave').onclick = () => {
+          const s = viewerSnaps[activeViewerIndex];
+          if (!s) return;
+          s.caption = $('viewerCaptionInput').value.trim();
+          saveSnaps();
+          syncViewerMainSnap();
+          showToast('Caption updated');
         };
-
-        /* Snap Drawer Inputs */
-        const syncSnap = () => {
-          const it = getActivePage().items.find(i => i.id === selectedItemId); if (!it) return;
-          it.width = parseInt($('snapSizeSlider').value, 10);
-          it.rotation = parseInt($('snapTiltSlider').value, 10);
-          it.caption = $('snapCaptionInput').value;
-          it.showDate = $('snapShowDateToggle').checked;
-          $('snapSizeLabel').textContent = it.width;
-          $('snapTiltLabel').textContent = `${it.rotation}°`;
-          saveData(); renderScrapbook();
+        $('btnViewerDelete').onclick = () => {
+          const s = viewerSnaps[activeViewerIndex];
+          if (!s) return;
+          snaps = snaps.filter(x => x.id !== s.id);
+          saveSnaps();
+          viewerSnaps = snaps.filter(x => x.dateKey === viewerDateKey);
+          if (!viewerSnaps.length) { closeDayViewer(); showToast('Day cleared'); return; }
+          activeViewerIndex = Math.min(activeViewerIndex, viewerSnaps.length - 1);
+          gearPos = activeViewerIndex; gearTarget = activeViewerIndex;
+          syncViewerMainSnap(); renderGearCanvas(); renderGearThumbs();
+          showToast('Snap deleted');
         };
-        $('snapSizeSlider').oninput = syncSnap;
-        $('btnSnapSave').onclick = () => {
-          const it = getActivePage().items.find(i => i.id === selectedItemId);
-          if (it && it.type === 'snap') exportSingleSnapPNG(it);
-        };
-        $('btnSnapFront').onclick = $('btnItemFront').onclick = () => {
-          const p = getActivePage(), it = p.items.find(i => i.id === selectedItemId); if (!it) return;
-          it.z = p.items.reduce((m, i) => Math.max(m, i.z||1), 1) + 1; saveData(); renderScrapbook();
-        };
-        $('btnSnapBack').onclick = () => {
-          const p = getActivePage(), it = p.items.find(i => i.id === selectedItemId); if (!it) return;
-          it.z = 0; p.items.forEach(i => { if (i.id !== it.id) i.z = (i.z||1) + 1; }); saveData(); renderScrapbook();
-        };
-        $('btnSnapDelete').onclick = $('btnItemDelete').onclick = () => {
-          const p = getActivePage(); p.items = p.items.filter(i => i.id !== selectedItemId);
-          selectedItemId = null; closeAllDrawers(); saveData(); renderScrapbook(); showToast('Removed');
-        };
-        $('itemScaleSlider').oninput = $('itemTiltSlider').oninput = () => {
-          const it = getActivePage().items.find(i => i.id === selectedItemId); if (!it) return;
-          it.scale = parseFloat($('itemScaleSlider').value); it.rotation = parseInt($('itemTiltSlider').value, 10);
-          $('itemScaleLabel').textContent = `${it.scale.toFixed(1)}×`; $('itemTiltLabel').textContent = `${it.rotation}°`;
-          saveData(); renderScrapbook();
-        };
-        $('btnEditTextItem').onclick = () => {
-          const it = getActivePage().items.find(i => i.id === selectedItemId);
-          if (it && it.type === 'text') openTextModal(it);
-        };
-
-        /* Text Modal Controls */
         $('btnCloseExportModal').onclick = () => $('exportModal').classList.remove('is-open');
-        $('btnCloseTextModal').onclick = () => $('textModal').classList.remove('is-open');
-        $('textFontPicker').querySelectorAll('button').forEach(b => b.onclick = () => { textModalFont = b.dataset.font; });
-        $('textBgPicker').querySelectorAll('button').forEach(b => b.onclick = () => { textModalBg = b.dataset.bg; });
-        $('btnConfirmText').onclick = () => {
-          const val = $('textInputField').value.trim();
-          if (!val) { $('textModal').classList.remove('is-open'); return; }
-          const p = getActivePage();
-          if (editingTextItemId) {
-            const it = p.items.find(i => i.id === editingTextItemId);
-            if (it) { it.text = val; it.font = textModalFont; it.bg = textModalBg; it.color = textModalColor; }
-          } else {
-            p.items.push({ id: 'txt-' + Date.now(), type: 'text', text: val, font: textModalFont, bg: textModalBg, color: textModalColor, x: 24, y: 42, scale: 1.1, rotation: 0, z: p.items.length + 1 });
-          }
-          saveData(); $('textModal').classList.remove('is-open'); renderScrapbook();
-        };
 
-        /* Archive Modal */
-        $('btnNewPage').onclick = () => { $('newPageTitleInput').value = ''; $('pageModal').classList.add('is-open'); };
-        $('btnCancelPage').onclick = () => $('pageModal').classList.remove('is-open');
-        $('btnCreatePage').onclick = () => {
-          const title = $('newPageTitleInput').value.trim() || formatPageDateTitle(new Date());
-          const id = 'page-' + Date.now();
-          appData.pages.unshift({ id, dateKey: getLocalDateKey(new Date()), title, subtitle: 'NEW PAGE', createdAt: Date.now(), items: [] });
-          appData.activePageId = id; saveData(); $('pageModal').classList.remove('is-open'); renderArchive(); showToast(`Created "${title}"`);
-        };
-        const closeEditPage = () => { editingPageId = null; $('editPageModal').classList.remove('is-open'); };
-        $('btnCloseEditPage').onclick = closeEditPage;
-        $('btnCancelEditPage').onclick = closeEditPage;
-        $('btnSaveEditPage').onclick = () => {
-          const p = appData.pages.find(x => x.id === editingPageId);
-          if (!p) return closeEditPage();
-          p.title = $('editPageTitleInput').value.trim() || formatPageDateTitle(new Date());
-          p.dateKey = $('editPageDateInput').value || p.dateKey;
-          p.subtitle = $('editPageSubtitleInput').value.trim() || 'SCRAPBOOK';
-          saveData();
-          renderArchive();
-          closeEditPage();
-          showToast('Page updated');
-        };
+        window.addEventListener('resize', () => {
+          resizeRollerCanvas(); render3DRoller();
+          resizeFilterGearCanvas(); renderFilterGearCanvas(); renderFilterThumbs();
+          if ($('dayViewer').classList.contains('is-open')) { resizeGearCanvas(); renderGearCanvas(); renderGearThumbs(); }
+        });
       });
     })();
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>
